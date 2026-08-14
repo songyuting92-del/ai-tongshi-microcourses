@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《人工智能初步》大单元切分与校本课程系列谋划</title>
+<style>
+  :root{
+    --bg:#f7f9fc; --card:#ffffff; --ink:#1f2933; --sub:#52606d;
+    --line:#e4e9f0; --brand:#2563eb; --brand2:#0ea5a4; --brand3:#d97706;
+    --soft:#eef4ff; --soft2:#e8faf8; --soft3:#fef3e2; --ok:#16a34a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px;}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 22px 64px;}
+  header.top{background:linear-gradient(135deg,#1e3a8a,#0ea5a4);color:#fff;border-radius:16px;padding:30px 32px;box-shadow:0 8px 24px rgba(30,58,138,.18);}
+  header.top h1{margin:0 0 8px;font-size:25px;letter-spacing:.5px;}
+  header.top p{margin:4px 0;opacity:.92;font-size:14px;}
+  .tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);
+    padding:3px 10px;border-radius:999px;font-size:12px;margin:8px 6px 0 0;}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px;margin-top:22px;box-shadow:0 2px 8px rgba(15,23,42,.04);}
+  h2{font-size:19px;margin:0 0 14px;padding-left:12px;border-left:5px solid var(--brand);}
+  h2 .n{color:var(--brand);font-weight:800;margin-right:8px;}
+  h3{font-size:16px;margin:18px 0 8px;color:var(--sub);}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--soft);color:#243b6b;font-weight:700;}
+  tr:nth-child(even) td{background:#fafcff;}
+  .pg{color:var(--brand);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;}
+  .unit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:6px;}
+  .ucard{border:1px solid var(--line);border-radius:12px;padding:16px 16px 18px;background:#fff;position:relative;overflow:hidden;}
+  .ucard::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;}
+  .ucard.u1::before{background:var(--brand);}
+  .ucard.u2::before{background:var(--brand2);}
+  .ucard.u3::before{background:var(--brand3);}
+  .ucard h3{margin-top:6px;}
+  .ucard .map{font-size:12.5px;color:var(--sub);background:#f3f6fb;border-radius:8px;padding:7px 9px;margin:8px 0;}
+  .ucard ul{margin:6px 0 0;padding-left:18px;font-size:13px;}
+  .ucard li{margin:3px 0;}
+  .pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;margin:2px 3px 0 0;}
+  .p1{background:var(--soft);color:#243b6b;}
+  .p2{background:var(--soft2);color:#0b6b69;}
+  .p3{background:var(--soft3);color:#9a5b00;}
+  .road{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px;}
+  .stage{border:1px dashed var(--line);border-radius:12px;padding:14px;background:#fcfdff;}
+  .stage b{color:var(--brand);}
+  .kw{background:var(--soft);border-left:4px solid var(--brand);border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0;font-size:14px;}
+  .kw b{color:#243b6b;}
+  .ref{font-size:13px;color:var(--sub);background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0;}
+  .ref li{margin:5px 0;}
+  .next{background:linear-gradient(135deg,#fff,#f0f7ff);}
+  .next ol{padding-left:22px;}
+  .next li{margin:8px 0;}
+  .foot{color:var(--sub);font-size:12.5px;text-align:center;margin-top:26px;}
+  .legend{font-size:12.5px;color:var(--sub);margin:6px 0 14px;}
+  code{background:#eef2f7;padding:1px 6px;border-radius:5px;font-size:13px;color:#b91c1c;}
+  @media(max-width:860px){.unit-grid,.road{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>《人工智能初步》（选择性必修4）大单元切分与校本课程系列谋划</h1>
+  <p>教材：普通高中教科书·信息技术·选择性必修4 · 共 146 页 · 5 个单元</p>
+  <p>目标：为高中《人工智能通识课》系列微课 / 校本课程建设提供章节目录、大单元重构与课程路线</p>
+  <div>
+    <span class="tag">章节目录提取</span>
+    <span class="tag">3 大单元重构</span>
+    <span class="tag">系列校本课程路线</span>
+    <span class="tag">巫雪琴名师工作室灵感</span>
+  </div>
+</header>
+
+<!-- 1. 章节目录 -->
+<section>
+  <h2><span class="n">01</span>教材章节目录（全 5 单元，含页码）</h2>
+  <p class="legend">下表依据 PDF 正文"目录"页及单元开篇逐页核对生成，可直接作为微课切片与课时排布的基准。</p>
+  <table>
+    <thead><tr><th style="width:30%">单元 / 章节</th><th>核心内容</th><th style="width:64px">页码</th></tr></thead>
+    <tbody>
+      <tr><td><b>第1单元 初识人工智能</b></td><td>AI 概念、智能与图灵测试、典型应用体验、起源与发展</td><td class="pg">1</td></tr>
+      <tr><td>　1.1 人工智能的概念</td><td>智能/人工智能定义、自然语言理解、图灵测试体验</td><td class="pg">2</td></tr>
+      <tr><td>　1.2 人工智能的起源和发展</td><td>发展简史、主要驱动因素</td><td class="pg">10</td></tr>
+      <tr><td>　单元学习评价 / 总结</td><td>—</td><td class="pg">18 / 19</td></tr>
+
+      <tr><td><b>第2单元 知识表示及其应用</b></td><td>知识如何被机器"表达"，以及搜索求解</td><td class="pg">20</td></tr>
+      <tr><td>　2.1 知识表示发展史</td><td>知识表示演进脉络</td><td class="pg">21</td></tr>
+      <tr><td>　2.2 知识的状态—过程表示</td><td>状态空间、问题求解表示</td><td class="pg">31</td></tr>
+      <tr><td>　2.3 知识的逻辑表示</td><td>谓词逻辑等表示方法</td><td class="pg">39</td></tr>
+      <tr><td>　2.4 搜索技术</td><td>盲目/启发式搜索</td><td class="pg">45</td></tr>
+      <tr><td>　单元学习评价 / 总结</td><td>—</td><td class="pg">50 / 51</td></tr>
+
+      <tr><td><b>第3单元 机器学习与深度学习</b></td><td>机器如何从数据中学习</td><td class="pg">52</td></tr>
+      <tr><td>　3.1 机器学习的起源与发展</td><td>发展脉络</td><td class="pg">53</td></tr>
+      <tr><td>　3.2 机器学习的原理、分类与内涵</td><td>监督/无监督、原理</td><td class="pg">58</td></tr>
+      <tr><td>　3.3 人工神经网络与深度学习</td><td>神经网络、深度学习</td><td class="pg">67</td></tr>
+      <tr><td>　单元学习评价 / 总结</td><td>—</td><td class="pg">77 / 78</td></tr>
+
+      <tr><td><b>第4单元 体验人工智能应用</b></td><td>在开放平台上动手体验典型 AI 应用</td><td class="pg">79</td></tr>
+      <tr><td>　4.1 体验人工智能开放平台</td><td>腾讯 AI 开放平台等</td><td class="pg">80</td></tr>
+      <tr><td>　4.2 体验中文文本挖掘</td><td>分词、关键词、情感等</td><td class="pg">84</td></tr>
+      <tr><td>　4.3 字符识别及其应用</td><td>OCR</td><td class="pg">96</td></tr>
+      <tr><td>　4.4 人脸识别及其应用</td><td>人脸检测/比对</td><td class="pg">101</td></tr>
+      <tr><td>　4.5 语音识别及其应用</td><td>语音转写</td><td class="pg">106</td></tr>
+      <tr><td>　单元学习评价 / 总结</td><td>—</td><td class="pg">114 / 115</td></tr>
+
+      <tr><td><b>第5单元 人工智能的辩证思考</b></td><td>价值、风险、伦理与社会责任</td><td class="pg">116</td></tr>
+      <tr><td>　5.1 智能系统的应用体验</td><td>综合体验与反思</td><td class="pg">117</td></tr>
+      <tr><td>　5.2 人工智能的巨大价值和潜在威胁</td><td>机遇 vs 挑战</td><td class="pg">124</td></tr>
+      <tr><td>　单元学习评价 / 总结</td><td>—</td><td class="pg">134 / 135</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 2. 大单元切分 -->
+<section>
+  <h2><span class="n">02</span>大单元切分方案（把 5 个教材单元整合为 3 大单元）</h2>
+  <p class="legend">思路：遵循"素养导向的单元整体设计 + 基于大概念的项目化学习"（巫雪琴名师工作室大单元专题）。
+  将教材中"概念—原理—应用—思辨"四类内容按主题重组，每个大单元 = 若干微课 + 1 个"用中学"大项目，形成可独立成课、又可串联成系列的校本课程。</p>
+
+  <div class="unit-grid">
+    <div class="ucard u1">
+      <h3>大单元一<br>初见人工智能</h3>
+      <div class="map">对应教材：<b>单元1 + 单元4</b><br>（概念·历史·应用体验）</div>
+      <p style="font-size:13px;margin:4px 0;">大概念：AI 是什么、能做什么、怎么用。</p>
+      <span class="pill p1">微课 ×8</span>
+      <ul>
+        <li>① 什么是人工智能（概念/智能/图灵测试）</li>
+        <li>② AI 的前世今生（起源与发展）</li>
+        <li>③ 打开 AI 开放平台（4.1）</li>
+        <li>④ 让机器读懂中文（文本挖掘 4.2）</li>
+        <li>⑤ 火眼金睛：字符与图像识别（4.3）</li>
+        <li>⑥ 刷脸时代：人脸识别（4.4）</li>
+        <li>⑦ 听懂人话：语音识别（4.5）</li>
+        <li>⑧ 单元项目：我的第一个 AI 体验报告</li>
+      </ul>
+      <p style="font-size:12.5px;color:var(--brand);margin-top:8px;">大项目：AI 在我们身边（调研+体验报告）</p>
+    </div>
+
+    <div class="ucard u2">
+      <h3>大单元二<br>AI 如何"思考"</h3>
+      <div class="map">对应教材：<b>单元2 + 单元3</b><br>（知识表示·算法·学习）</div>
+      <p style="font-size:13px;margin:4px 0;">大概念：机器如何表示知识、如何从数据中学习。</p>
+      <span class="pill p2">微课 ×9</span>
+      <ul>
+        <li>① 知识表示的发展（2.1）</li>
+        <li>② 状态—过程表示（2.2）</li>
+        <li>③ 逻辑表示法（2.3）</li>
+        <li>④ 搜索技术：机器如何找答案（2.4）</li>
+        <li>⑤ 机器学习从哪里来（3.1）</li>
+        <li>⑥ 机器怎么学：原理·分类（3.2）</li>
+        <li>⑦ 神经网络：受大脑启发的模型（3.3 上）</li>
+        <li>⑧ 深度学习：更深的学习（3.3 下）</li>
+        <li>⑨ 单元项目：训练一个简单分类器</li>
+      </ul>
+      <p style="font-size:12.5px;color:#0b6b69;margin-top:8px;">大项目：基于开放平台的"小模型"实践</p>
+    </div>
+
+    <div class="ucard u3">
+      <h3>大单元三<br>AI 与人类社会</h3>
+      <div class="map">对应教材：<b>单元5</b>（并贯穿全册）<br>（价值·风险·责任）</div>
+      <p style="font-size:13px;margin:4px 0;">大概念：AI 的伦理、安全与未来责任。</p>
+      <span class="pill p3">微课 ×5</span>
+      <ul>
+        <li>① 智能系统应用体验（5.1）</li>
+        <li>② AI 的巨大价值（5.2 上）</li>
+        <li>③ AI 的潜在威胁与挑战（5.2 下）</li>
+        <li>④ 伦理与安全：负责任地使用 AI</li>
+        <li>⑤ 单元项目：AI 辩论赛 / 伦理海报</li>
+      </ul>
+      <p style="font-size:12.5px;color:#9a5b00;margin-top:8px;">大项目：AI 社会影响调研与建议书</p>
+    </div>
+  </div>
+
+  <div class="kw">
+    <b>收官大项目（系列总串联）：</b>综合运用三大单元，要求学生/小组产出一件 AI 主题作品——可借鉴本项目已有的
+    <code>参考项目_2 粤教版A星校园导航</code>、<code>参考项目_4 AI实验室：阈值判断（微课+逐字稿）</code> 的形式，
+    制作一个"AI 主题微课 / 互动小游戏 / 网页 Demo"，呼应"用 AI 生成小游戏做课堂案例"的成熟做法。
+  </div>
+</section>
+
+<!-- 3. 系列校本课程谋划 -->
+<section>
+  <h2><span class="n">03</span>系列校本课程谋划路线图</h2>
+  <p class="legend">参照工作室"全学段衔接 + 普适性资源共创 + 研究-实践-创作一体化"的 2026 工作框架，把上面的 3 大单元编排为可滚动开设的系列课程。</p>
+  <div class="road">
+    <div class="stage">
+      <b>阶段一 · 启蒙体验</b><br>
+      <span style="font-size:13px">大单元一</span><br>
+      面向全体、零基础。<br>
+      以"体验"为主，快速建立 AI 直观认知，激发兴趣。
+    </div>
+    <div class="stage">
+      <b>阶段二 · 原理探究</b><br>
+      <span style="font-size:13px">大单元二</span><br>
+      适度深入原理。<br>
+      用可视化/平台实验降低门槛，理解"AI 如何工作"。
+    </div>
+    <div class="stage">
+      <b>阶段三 · 责任思辨</b><br>
+      <span style="font-size:13px">大单元三</span><br>
+      价值引领。<br>
+      培养批判性思维与 AI 伦理责任意识。
+    </div>
+    <div class="stage">
+      <b>阶段四 · 创作输出</b><br>
+      <span style="font-size:13px">收官大项目</span><br>
+      研究-实践-创作。<br>
+      每组产出微课/小游戏/网页 Demo 并展示。
+    </div>
+  </div>
+  <p style="font-size:13.5px;margin-top:14px;color:var(--sub)">
+    <b>交付物形态建议：</b>每节微课 = 1 个单文件 HTML（可离线、局域网分发，与既有 <code>制作思路/K12人工智能通识课程框架</code> 一致）+ 逐字稿 + 学习任务单；
+    每个大单元配套 1 份"学习评价/总结"与 1 个大项目任务书；整系列配套统一的课程框架说明页。
+  </p>
+</section>
+
+<!-- 4. 知识库灵感 -->
+<section>
+  <h2><span class="n">04</span>知识库灵感：巫雪琴名师工作室的可借鉴经验</h2>
+  <p class="legend">来源：IMA 知识库「巫雪琴名师工作室」（id 7355053530707738，873 项，主持人为江苏省高中信息技术特级教师、正高级教师巫雪琴）。以下为与本项目直接相关的经验提炼。</p>
+
+  <div class="ref">
+    <ul>
+      <li><b>① 大单元设计范式：</b>"素养导向的单元整体设计与实施""基于大概念的项目化学习"。
+        活动采用"说大单元设计 → 上课 → 论坛 → 讲座"的闭环（参考《共探大单元教学智慧，同筑教师成长新高地》《大单元教学跨省研讨活动方案》）。
+        → 本规划的"微课 + 大项目 + 评价总结"即沿用此范式。</li>
+      <li><b>② 跨教材整合：</b>大单元可"两本教材内容整合、版本不限"（如《生涯规划》整合多教材）。
+        → 本规划将教材单元1+4、单元2+3 重组，正体现"整合"而非"照本宣科"。</li>
+      <li><b>③ "用中学"教育主张：</b>工作室核心理念——把知识与技能融入解决现实问题的情境，让学习指向人的发展而非知识本身。
+        → 每大单元设"用中学"大项目，呼应此主张。</li>
+      <li><b>④ 2026 AI 通识方向：</b>《南京市巫雪琴名师工作室2026年工作计划》明确：顺应 AI 教育从"工具应用"深化至"素养培育"，
+        重心转向"人工智能技术本体"与"全学段贯通培养"，以"全学段衔接 + 普适性资源共创"为双轮，用"研究-实践-创作"一体化破解 AI 通识教育落地难题。
+        → 本系列课程定位（通识、创作输出、可共创分发）与该方向完全一致。</li>
+      <li><b>⑤ 大项目统领经验：</b>以《边疆云支教》等"大项目"为抓手统筹单元学习。
+        → 本规划设"收官大项目"串联全系列。</li>
+      <li><b>⑥ 双跨组织模式：</b>跨学段、跨区域联合教研（如信息技术跨省跨学段大单元研讨）。
+        → 启发校本课程做"基础版 / 进阶版"分层，便于不同学段复用。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5. 下一步 -->
+<section class="next">
+  <h2><span class="n">05</span>下一步建议</h2>
+  <ol>
+    <li><b>先定一门样章：</b>建议从大单元一"① 什么是人工智能"或"④ 让机器读懂中文"切入，做 1 节示范微课（单文件 HTML + 逐字稿），跑通"制作—分发—反馈"闭环。</li>
+    <li><b>复用既有资产：</b>参考 <code>参考项目_4 AI实验室：阈值判断</code> 的"微课+逐字稿"模板，以及 <code>制作思路/K12人工智能通识课程框架 v2</code> 的总体框架，保持风格统一。</li>
+    <li><b>建立微课切片表：</b>将上表"页码"列作为切片基准，逐节标注"时长 / 重难点 / 互动点 / 平台依赖（如腾讯 AI 开放平台）"。</li>
+    <li><b>设计分层任务单：</b>依"双跨"思路，为每节微课配"基础任务 + 拓展任务"两份学习任务单。</li>
+    <li><b>沉淀为可共创资源包：</b>整系列完成后，按工作室"普适性资源共创"思路，整理成可局域网分发的资源包（本规划 HTML 即第 0 号资源）。</li>
+  </ol>
+</section>
+
+<div class="foot">生成说明：教材目录由 PDF 正文逐页提取核对；灵感素材来自 IMA 知识库「巫雪琴名师工作室」。本文件为单文件 HTML，可离线打开、局域网分发。</div>
+
+</div>
+</body>
+</html>

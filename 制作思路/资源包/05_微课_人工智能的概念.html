@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI实验室-人工智能的概念-离线版</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --nav1: #0f3d2e; --nav2: #064e3b;
+      --orange: #f59e0b; --green: #16a34a; --red: #dc2626; --purple: #9333ea; --teal: #0d9488;
+      --yellow-bg: #fef3c7; --yellow-border: #fcd34d;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: linear-gradient(180deg, var(--nav1), var(--nav2)); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .logo { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .logo .small { font-size: 12px; letter-spacing: .18em; color: #6ee7b7; font-weight: 700; }
+    .logo .title { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .logo .sub { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.55; }
+    .nav { padding: 14px; display: grid; gap: 8px; }
+    .nav-btn { border: 0; background: transparent; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px; border-radius: 14px; cursor: pointer; transition: .2s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.95); }
+    .nav-btn.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .nav-btn .icon { width: 28px; text-align: center; font-size: 20px; }
+    .nav-btn .meta { flex: 1; }
+    .nav-btn .step-no { font-size: 11px; opacity: .7; }
+    .nav-btn .label { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .nav-btn .pill { width: 5px; height: 24px; border-radius: 999px; background: #34d399; display: none; }
+    .nav-btn.active .pill { display: block; }
+    .progress-wrap { margin-top: auto; padding: 18px 20px 22px; border-top: 1px solid rgba(255,255,255,.12); }
+    .progress-wrap .txt { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #34d399; width: 0; transition: .35s ease; }
+    .progress-val { text-align: right; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar .step-icon { font-size: 28px; }
+    .topbar .meta1 { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .topbar .meta2 { font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: #475569; padding: 9px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #0f766e; }
+    .btn.gradient { background: linear-gradient(90deg, #0d9488, #064e3b); color: white; border: 0; width: 100%; font-weight: 800; }
+    .content { padding: 24px; overflow: auto; flex: 1; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    h1, h2, h3, p { margin: 0; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .section-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 14px; }
+    .teacher-note { background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: #854d0e; border-radius: 16px; padding: 14px 16px; line-height: 1.8; position: relative; box-shadow: 0 8px 20px rgba(217, 119, 6, .08); }
+    .teacher-note::before { content: "逐字稿·教师提示"; display: inline-block; font-size: 12px; font-weight: 800; color: white; background: #f59e0b; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .hero { min-height: 220px; border-radius: 22px; overflow: hidden; position: relative; display: flex; align-items: end; background: linear-gradient(135deg, rgba(13,148,136,.30), rgba(15,23,42,.6)), radial-gradient(circle at 20% 20%, rgba(52,211,153,.45), transparent 30%), radial-gradient(circle at 85% 20%, rgba(56,189,248,.32), transparent 28%), linear-gradient(135deg, #0f3d2e, #0f172a); }
+    .hero-inner { position: relative; z-index: 1; padding: 24px; color: white; }
+    .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: .18em; color: #6ee7b7; }
+    .hero h1 { margin-top: 6px; font-size: 34px; font-weight: 900; }
+    .hero p { margin-top: 8px; color: rgba(255,255,255,.82); }
+    .scenario { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px; line-height: 1.8; }
+    .scenario h3 { font-size: 18px; color: #1e3a8a; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .concept { border-radius: 16px; padding: 16px; border: 1px solid; text-align: center; }
+    .concept .big { font-size: 24px; font-weight: 900; }
+    .concept .small { font-size: 13px; margin-top: 6px; opacity: .82; }
+    .c-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .c-orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .c-purple { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .c-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .c-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+    .c-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .term-box { border-radius: 18px; padding: 18px; border-left: 5px solid; line-height: 1.8; }
+    .term-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .tag { color: white; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .formula { margin-top: 12px; background: rgba(255,255,255,.9); border-radius: 12px; padding: 12px; border: 1px solid rgba(148,163,184,.2); font-family: "Consolas", monospace; font-size: 14px; white-space: pre-wrap; }
+    .demo-box { background: white; border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+    .summary-item { border-left: 4px solid; border-radius: 0 16px 16px 0; padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .summary-num { width: 34px; height: 34px; border-radius: 999px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    .dark-box { background: #0f172a; color: white; border-radius: 18px; padding: 18px; }
+    .dark-box .q { display: flex; gap: 10px; margin-top: 10px; color: #cbd5e1; line-height: 1.7; }
+    .congrats { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 16px; padding: 18px; text-align: center; }
+    .footer-tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .chat { background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+    .bubble { max-width: 82%; padding: 10px 13px; border-radius: 14px; line-height: 1.7; font-size: 14px; }
+    .bubble.bot { background: #e0f2fe; color: #0c4a6e; border-bottom-left-radius: 4px; }
+    .bubble.me { background: #dcfce7; color: #14532d; border-bottom-right-radius: 4px; justify-self: end; }
+    .judge-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; color: #475569; }
+    .mini-btn.yes { border-color: #34d399; color: #047857; }
+    .mini-btn.no { border-color: #fca5a5; color: #b91c1c; }
+    .reveal { font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-top: 8px; line-height: 1.7; }
+    .reveal.ok { background: #dcfce7; color: #166534; }
+    .reveal.no { background: #fee2e2; color: #991b1b; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+    @media (max-width: 900px) { .app { display: block; } .sidebar { width: 100%; } .main { min-height: 0; } .topbar { padding: 12px 14px; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions .btn { flex: 1; } .content { padding: 14px; } .grid-3, .grid-2 { grid-template-columns: 1fr; } .nav { grid-template-columns: repeat(2, 1fr); } .nav-btn { min-height: 72px; } }
+    @media (max-width: 560px) { .nav { grid-template-columns: 1fr; } .hero h1 { font-size: 28px; } .section-title { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="small">AI 实验室</div>
+        <div class="title">人工智能的概念</div>
+        <div class="sub">离线教学版网页<br>双击即可打开使用</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="progress-wrap">
+        <div class="txt">学习进度</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
+        <div class="progress-val" id="progressVal">1 / 6</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="step-icon" id="topIcon">🎯</div>
+          <div>
+            <div class="meta1" id="topMeta1">第 1 步 / 共 6 步</div>
+            <div class="meta2" id="topMeta2">问题引入</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn">← 上一步</button>
+          <button class="btn primary" id="nextBtn">下一步 →</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="container">
+          <section class="page active" id="page-0"></section>
+          <section class="page" id="page-1"></section>
+          <section class="page" id="page-2"></section>
+          <section class="page" id="page-3"></section>
+          <section class="page" id="page-4"></section>
+          <section class="page" id="page-5"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id:0, label:"引入", icon:"🎯", title:"问题引入" },
+      { id:1, label:"概念", icon:"📚", title:"什么是人工智能" },
+      { id:2, label:"图灵", icon:"🤖", title:"图灵测试小考官" },
+      { id:3, label:"辨析", icon:"🔍", title:"这算 AI 吗" },
+      { id:4, label:"生活", icon:"🌐", title:"AI 在我们身边" },
+      { id:5, label:"总结", icon:"✅", title:"通识要点" }
+    ];
+    let currentStep = 0;
+    let turingDone = new Set();
+    let judgeDone = new Set();
+
+    function teacherNote(text){ return `<div class="teacher-note">${text}</div>`; }
+
+    // 图灵测试对话样本：isHuman=true 表示真人，false 表示机器
+    const TURING = [
+      { who:"同学A", text:"今天作业好多，数学最后一道题我卡了半小时，差点想放弃，后来换个思路居然做出来了！", isHuman:true, why:"带情绪、有个人经历和"放弃又坚持"的起伏，机器脚本很难自然流露。" },
+      { who:"智能客服", text:"您好，我是智能助手。检测到您咨询"订单未发货"，已为您查询：物流预计明天送达。还有什么可以帮您？", isHuman:false, why:"标准话术、主动分类意图、秒回，是典型对话系统特征。" },
+      { who:"网友B", text:"刚看完一部老电影，结尾那个反转我到现在都没缓过来，感觉导演在嘲笑观众的善良……", isHuman:true, why:"主观感受、隐喻表达，机器很难"懂"电影隐喻。" },
+      { who:"写诗机器人", text:"春风轻抚柳梢头，燕语呢喃过小楼。一纸相思随月去，半城烟雨半城愁。", isHuman:false, why:"对仗工整、意象密集，是生成式模型的典型产物。" },
+      { who:"同学C", text:"我同桌今天请我吃了辣条，结果俩人一起被罚站，老师说他"辣条味太冲"，笑死我了😂", isHuman:true, why:"校园生活细节+表情+口语化，真人语气明显。" }
+    ];
+
+    const SCENES = [
+      { t:"扫地机器人沿着规划路线把地面清扫干净。", ai:true, why:"具备感知(避障)与自主决策(路径规划)，属于人工智能。" },
+      { t:"洗衣机按"标准洗"程序定时注水、搅拌、脱水。", ai:false, why:"只是按固定程序执行，没有感知与学习，是自动化不是智能。" },
+      { t:"导航 App 根据实时拥堵重新计算最优路线。", ai:true, why:"根据环境变化动态调整决策，是智能的体现。" },
+      { t:"红绿灯按固定秒数轮流切换。", ai:false, why:"固定时序、不感知车流，属自动化控制。" },
+      { t:"人脸识别门禁在晚上也能认出主人并开门。", ai:true, why:"具备视觉感知与身份判断，是典型 AI 应用。" },
+      { t:"计算器按下"="立即算出 123×456 的结果。", ai:false, why:"纯算术执行，无感知无学习，是工具不是智能。" }
+    ];
+
+    function renderNav(){
+      const nav=document.getElementById('nav');
+      nav.innerHTML = STEPS.map(step=>`
+        <button class="nav-btn ${step.id===currentStep?'active':''}" data-step="${step.id}">
+          <div class="icon">${step.icon}</div>
+          <div class="meta"><div class="step-no">第 ${step.id+1} 步</div><div class="label">${step.label}</div></div>
+          <div class="pill"></div>
+        </button>`).join('');
+      nav.querySelectorAll('.nav-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{ currentStep=Number(btn.dataset.step); updateUI(); });
+      });
+    }
+
+    function renderStep0(){
+      return `
+        <div class="stack">
+          <div class="hero">
+            <div class="hero-inner">
+              <div class="kicker">人工智能实验室 · 概念入门</div>
+              <h1>人工智能的概念</h1>
+              <p>从"会说话的机器人"到"能思考的机器"——到底什么是人工智能？</p>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>💬 真实场景</h3>
+            <p>2017 年，机器人"索菲亚"获得沙特公民身份，她能和人对话、做表情；手机里的语音助手能订外卖、查天气。我们常听说"人工智能来了"。</p>
+            <p style="margin-top:8px;"><strong>但请你想一想：会扫地的是 AI 吗？会算题的计算器是 AI 吗？聊天机器人真的"懂"我们吗？</strong></p>
+            <p style="margin-top:8px; color:#475569;">要回答这些问题，得先搞清一件事：<strong>到底什么才算"人工智能"。</strong></p>
+          </div>
+          ${teacherNote('同学们，今天是第一课，不急着下定义。先用几个生活例子激发疑问：为什么同样是"自动"，扫地机器人常被叫 AI、洗衣机却没人叫它 AI？带着这个矛盾进入后面的图灵测试。')}
+          <div class="grid-3">
+            <div class="concept c-teal"><div class="big">图灵测试</div><div class="small">机器能"骗过"人吗</div></div>
+            <div class="concept c-orange"><div class="big">像人智能</div><div class="small">感知·推理·行动</div></div>
+            <div class="concept c-purple"><div class="big">≠ 自动化</div><div class="small">会动 ≠ 会思考</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep1(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">先读懂三个关键点</div>
+            <div class="section-sub">理解"像人一样智能""图灵测试""与自动化的区别"，是入门第一步。</div>
+          </div>
+          ${teacherNote('讲定义时，避免念书。用对比：自动化是"按程序做"，智能是"看情况做"。图灵测试是最早、也最通俗的判据——不必苛求学生背年份，理解"以结果论智能"的思想即可。')}
+          <div class="term-box c-teal" style="border-left-color:#14b8a6;">
+            <div class="term-head"><span class="tag" style="background:#14b8a6;">像人智能</span><strong>能感知、能推理、能行动</strong></div>
+            <div>人工智能力求让机器具备类似人的能力：看(视觉)、听(语音)、说(自然语言)、想(推理决策)。它不要求"有意识"，只要求<strong>表现得像有智能</strong>。</div>
+          </div>
+          <div class="term-box c-orange" style="border-left-color:#f97316;">
+            <div class="term-head"><span class="tag" style="background:#f97316;">图灵测试</span><strong>1950 年图灵提出的判据</strong></div>
+            <div>让裁判通过文字同时与"人"和"机器"对话，若裁判分不清谁是谁，就认为这台机器表现出了智能。核心思想：<strong>不看内部构造，看外在表现。</strong></div>
+            <div class="formula">图灵测试
+裁判 ⇄ 人 / 机器（文字对话）
+分不清 → 认为"有"智能</div>
+          </div>
+          <div class="term-box c-purple" style="border-left-color:#a855f7;">
+            <div class="term-head"><span class="tag" style="background:#a855f7;">≠ 自动化</span><strong>会动不等于会思考</strong></div>
+            <div>自动化按固定程序重复执行（如红绿灯、洗衣机）；人工智能能<strong>感知环境、根据情况调整决策</strong>（如导航重算路线）。前者"不变"，后者"应变"。</div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep2(){
+      const cards = TURING.map((c,i)=>{
+        const revealed = turingDone.has(i);
+        const ans = c.isHuman ? "真人" : "机器";
+        const ansCls = c.isHuman ? "ok" : "no";
+        return `
+          <div class="quiz-card">
+            <div class="chat">
+              <div class="bubble bot"><strong>${c.who}：</strong>${c.text}</div>
+            </div>
+            <div class="judge-row">
+              <span style="font-size:13px;color:#64748b;">这是：</span>
+              <button class="mini-btn yes" data-turing="${i}" data-ans="human">真人</button>
+              <button class="mini-btn no" data-turing="${i}" data-ans="machine">机器</button>
+            </div>
+            ${revealed ? `<div class="reveal ${ansCls}"><strong>答案：${ans}</strong>　${c.why}</div>` : ''}
+          </div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">图灵测试小考官</div>
+            <div class="section-sub">下面 5 段话，猜猜哪句是真人说的、哪句是机器生成的？点按钮揭晓。</div>
+          </div>
+          ${teacherNote('这是"看见"环节。让同学逐条判断，重点不是答对，而是让他们体会：有些机器话术已经很难分辨。顺势引出图灵测试——"分不清，就认为有智能"。')}
+          <div class="grid-2">${cards}</div>
+          <div class="rule-box" style="background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:12px 14px;color:#475569;line-height:1.7;">
+            已判断 <strong id="turingCount">${turingDone.size}</strong> / ${TURING.length} 条。图灵测试的思想：如果连人都分不清对方是人是机，那就认为机器表现出了"类似人类的智能"。
+          </div>
+        </div>`;
+    }
+
+    function renderStep3(){
+      const cards = SCENES.map((s,i)=>{
+        const revealed = judgeDone.has(i);
+        const ans = s.ai ? "是 AI" : "不是 AI";
+        const ansCls = s.ai ? "ok" : "no";
+        return `
+          <div class="quiz-card">
+            <div style="font-size:14px;line-height:1.7;">${i+1}. ${s.t}</div>
+            <div class="judge-row">
+              <button class="mini-btn yes" data-judge="${i}" data-ans="ai">算 AI</button>
+              <button class="mini-btn no" data-judge="${i}" data-ans="noai">不算</button>
+            </div>
+            ${revealed ? `<div class="reveal ${ansCls}"><strong>${ans}</strong>　${s.why}</div>` : ''}
+          </div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">这算 AI 吗？</div>
+            <div class="section-sub">判断 6 个场景，区分"人工智能"与"普通自动化"。</div>
+          </div>
+          ${teacherNote('这一步巩固概念边界。引导学生用一条标准自检：它能不能"感知环境并灵活应对"？能，则更接近 AI；只是按固定流程执行，则只是自动化。')}
+          <div class="grid-2">${cards}</div>
+        </div>`;
+    }
+
+    function renderStep4(){
+      const items = [
+        { n:"语音助手", d:"听懂自然语言、能追问澄清", c:"c-blue" },
+        { n:"推荐系统", d:"根据你的喜好预测你想看什么", c:"c-teal" },
+        { n:"人脸识别", d:"从画面中认出"这是谁"", c:"c-purple" },
+        { n:"智能翻译", d:"跨语言理解并生成译文", c:"c-orange" },
+        { n:"下棋 AI", d:"在规则内搜索最优落子", c:"c-green" },
+        { n:"自动驾驶", d:"感知路况并实时决策", c:"c-red" }
+      ];
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">AI 在我们身边</div>
+            <div class="section-sub">这些每天都在用的功能，背后都是人工智能。</div>
+          </div>
+          ${teacherNote('让学生每人举一个自己用过的 AI，再说它"感知/推理/行动"的哪一环。把抽象概念落回生活，为后续"体验应用"单元埋下伏笔。')}
+          <div class="grid-3">
+            ${items.map(it=>`<div class="concept ${it.c}"><div class="big">${it.n}</div><div class="small">${it.d}</div></div>`).join('')}
+          </div>
+          <div class="scenario">
+            <h3>🧩 课堂小活动</h3>
+            <p>请同桌互相说一个"你今天用过的 AI"，并指出来源：是手机 App、网页，还是家里的智能设备？它解决了什么原本麻烦的问题？</p>
+          </div>
+        </div>`;
+    }
+
+    function renderStep5(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">通识要点</div>
+            <div class="section-sub">把"人工智能的概念"归纳成三句话。</div>
+          </div>
+          ${teacherNote('总结回扣引入时的矛盾：扫地机器人是 AI（感知+决策），洗衣机不是（固定程序）。鼓励学生用自己的话复述"什么是人工智能"。')}
+          <div class="stack">
+            <div class="summary-item c-teal" style="border-left-color:#14b8a6; background:#f0fdfa;">
+              <div class="summary-num" style="background:#14b8a6;">①</div>
+              <div><strong>人工智能 = 像人一样感知、推理、行动</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">不追求"有意识"，只追求外在表现接近人类智能。</div></div>
+            </div>
+            <div class="summary-item c-orange" style="border-left-color:#f97316; background:#fff7ed;">
+              <div class="summary-num" style="background:#f97316;">②</div>
+              <div><strong>图灵测试：分不清 = 有智能</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">以"外在表现"而非"内部构造"来判定智能，是最早也最通俗的判据。</div></div>
+            </div>
+            <div class="summary-item c-purple" style="border-left-color:#a855f7; background:#faf5ff;">
+              <div class="summary-num" style="background:#a855f7;">③</div>
+              <div><strong>AI ≠ 自动化</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">自动化"按程序不变地做"，AI"看情况灵活地做"——能否应变是关键分水岭。</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 延伸思考</div>
+            <div class="q"><strong style="color:#34d399;">Q1</strong><span>如果一台机器通过了图灵测试，它真的"理解"自己在说什么吗？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q2</strong><span>今天判断的 6 个场景里，有没有"介于两者之间"的？为什么难分？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q3</strong><span>AlphaGo 下棋算 AI，计算器算数不算——差别到底在哪？</span></div>
+          </div>
+          <div class="congrats">
+            <div style="font-size:30px;">🎉</div>
+            <div style="font-weight:900;color:#064e3b;margin-top:4px;">恭喜完成本节课！</div>
+            <div style="margin-top:6px;color:#0f766e;">你已理解：什么是人工智能、怎么判断、以及它和普通自动化的区别</div>
+            <div class="footer-tools"><button class="btn" id="restartBtn">重新学习</button><button class="btn" id="goTuringBtn">回到图灵测试</button></div>
+          </div>
+        </div>`;
+    }
+
+    function renderPages(){
+      document.getElementById('page-0').innerHTML = renderStep0();
+      document.getElementById('page-1').innerHTML = renderStep1();
+      document.getElementById('page-2').innerHTML = renderStep2();
+      document.getElementById('page-3').innerHTML = renderStep3();
+      document.getElementById('page-4').innerHTML = renderStep4();
+      document.getElementById('page-5').innerHTML = renderStep5();
+
+      document.querySelectorAll('[data-turing]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ turingDone.add(Number(btn.dataset.turing)); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-judge]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ judgeDone.add(Number(btn.dataset.judge)); renderPages(); syncStepVisibility(); });
+      });
+      const restartBtn = document.getElementById('restartBtn');
+      if(restartBtn) restartBtn.addEventListener('click',()=>{ currentStep=0; updateUI(); });
+      const goTuringBtn = document.getElementById('goTuringBtn');
+      if(goTuringBtn) goTuringBtn.addEventListener('click',()=>{ currentStep=2; updateUI(); });
+    }
+
+    function syncStepVisibility(){
+      document.querySelectorAll('.page').forEach((page,i)=> page.classList.toggle('active', i===currentStep));
+    }
+    function updateUI(){
+      renderNav(); renderPages(); syncStepVisibility();
+      const step = STEPS[currentStep];
+      document.getElementById('topIcon').textContent = step.icon;
+      document.getElementById('topMeta1').textContent = `第 ${currentStep+1} 步 / 共 ${STEPS.length} 步`;
+      document.getElementById('topMeta2').textContent = step.title;
+      document.getElementById('progressInner').style.width = `${((currentStep+1)/STEPS.length)*100}%`;
+      document.getElementById('progressVal').textContent = `${currentStep+1} / ${STEPS.length}`;
+      document.getElementById('prevBtn').disabled = currentStep===0;
+      document.getElementById('nextBtn').disabled = currentStep===STEPS.length-1;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    document.getElementById('prevBtn').addEventListener('click',()=>{ if(currentStep>0){ currentStep-=1; updateUI(); } });
+    document.getElementById('nextBtn').addEventListener('click',()=>{ if(currentStep<STEPS.length-1){ currentStep+=1; updateUI(); } });
+    updateUI();
+  </script>
+</body>
+</html>

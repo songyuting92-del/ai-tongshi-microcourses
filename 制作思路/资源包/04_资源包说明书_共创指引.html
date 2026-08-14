@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《人工智能初步》校本微课资源包 · 说明书与共创指引（第 4 号资源）</title>
+<style>
+  :root{
+    --bg:#f7f9fc; --card:#fff; --ink:#1f2933; --sub:#52606d; --line:#e4e9f0;
+    --brand:#2563eb; --brand2:#0ea5a4; --brand3:#d97706; --soft:#eef4ff;
+    --g1:#1e3a8a; --g2:#0b6b69; --g3:#9a5b00; --ok:#16a34a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:14px;}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 22px 60px;}
+  header.top{background:linear-gradient(135deg,#1e3a8a,#0ea5a4);color:#fff;border-radius:16px;padding:26px 30px;box-shadow:0 8px 24px rgba(30,58,138,.18);}
+  header.top h1{margin:0 0 6px;font-size:22px;}
+  header.top p{margin:3px 0;opacity:.92;font-size:13px;}
+  .resno{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:3px 12px;border-radius:999px;font-size:12px;margin-top:10px;}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:18px;box-shadow:0 2px 8px rgba(15,23,42,.04);}
+  h2{font-size:18px;margin:0 0 12px;padding-left:11px;border-left:5px solid var(--brand);}
+  h3{font-size:15px;margin:16px 0 8px;color:var(--sub);}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0;}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--soft);color:#243b6b;font-weight:700;}
+  tr:nth-child(even) td{background:#fafcff;}
+  .no{font-weight:800;color:var(--brand);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .tree{font-family:Consolas,"Microsoft YaHei",monospace;font-size:13px;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;line-height:1.8;white-space:pre;}
+  .tree .c{color:#7dd3fc;} .tree .d{color:#fbbf24;} .tree .f{color:#a7f3d0;}
+  .kw{background:var(--soft);border-left:4px solid var(--brand);border-radius:0 8px 8px 0;padding:11px 15px;margin:10px 0;font-size:13.5px;}
+  .box{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0;background:#fbfcfe;font-size:13.5px;}
+  .box b{color:var(--g1);}
+  .pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;margin:1px 3px 0 0;font-weight:700;}
+  .done{background:#dcfce7;color:#15803d;} .todo{background:#fef3e2;color:#9a5b00;} .arc{background:#eef2f7;color:#52606d;}
+  .legend{font-size:12.5px;color:var(--sub);margin:4px 0 6px;}
+  .legend .pill{margin-left:0;}
+  code{background:#eef2f7;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#b91c1c;}
+  .foot{color:var(--sub);font-size:12px;text-align:center;margin-top:24px;}
+  ul{margin:6px 0;padding-left:20px;} li{margin:4px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>《人工智能初步》校本微课资源包 · 说明书与共创指引</h1>
+  <p>定位：可局域网分发、可教师共创的高中 AI 通识微课系列资源包</p>
+  <p>思路：依巫雪琴名师工作室"普适性资源共创"经验 —— 研究·实践·创作一体化、双跨（跨学段/跨场景）</p>
+  <span class="resno">资源编号：No.4（系列收口文档）　·　本资源包含 No.0–No.4 共 5 份 + 归档 2 份</span>
+</header>
+
+<section>
+  <h2>一、资源包定位</h2>
+  <div class="kw">
+    本资源包服务于<b>高中《信息技术·选择性必修4 人工智能初步》</b>的校本化教学，以"单文件 HTML、可离线、适合局域网复制分发"为硬性约束，
+    将教材 5 单元切分为 <b>3 大单元 / 16 节微课</b>，并配套切片表、分层任务单，形成"规划 → 样章 → 切片 → 任务 → 包说明"的闭环。
+    宗旨契合工作室 <b>2026 AI 通识教育落地、全学段贯通、普适性资源共创</b> 三大方向。
+  </div>
+</section>
+
+<section>
+  <h2>二、编号规范与资源清单</h2>
+  <p class="legend">
+    <span class="pill done">已产出</span> 已生成可运行文件
+    <span class="pill todo">待产出</span> 规划中、尚未生成
+    <span class="pill arc">归档</span> 前期草稿，不并列分发
+  </p>
+  <table>
+    <tr><th>编号</th><th>资源名称</th><th>文件（资源包内）</th><th>对应教材</th><th>状态</th></tr>
+    <tr><td class="no">No.0</td><td>大单元切分与校本课程系列谋划</td><td><code>00_规划_大单元切分与校本课程谋划.html</code></td><td>全书（5 单元）</td><td><span class="pill done">已产出</span></td></tr>
+    <tr><td class="no">No.1</td><td>微课样章《让机器读懂中文》</td><td><code>01_微课样章_让机器读懂中文.html</code></td><td>4.2 体验中文文本挖掘</td><td><span class="pill done">已产出·已自测</span></td></tr>
+    <tr><td class="no">No.2</td><td>全系列微课切片表</td><td><code>02_微课切片表.html</code></td><td>16 子节（p.10–145）</td><td><span class="pill done">已产出</span></td></tr>
+    <tr><td class="no">No.3</td><td>分层学习任务单（基础+拓展）</td><td><code>03_分层任务单.html</code></td><td>16 子节</td><td><span class="pill done">已产出</span></td></tr>
+    <tr><td class="no">No.4</td><td>资源包说明书与共创指引（本文件）</td><td><code>04_资源包说明书_共创指引.html</code></td><td>—</td><td><span class="pill done">已产出</span></td></tr>
+    <tr><td class="no">No.5+</td><td>其余 15 节微课样章（见切片表批次）</td><td><code>05_…</code> 起</td><td>1.1/1.2/2.x/3.x/4.x/5.x</td><td><span class="pill todo">待产出</span></td></tr>
+    <tr><td class="no">归档</td><td>K12 人工智能通识课程框架 v1 / v2</td><td><code>归档/K12…框架-v1/v2.html</code></td><td>前期通用框架草稿</td><td><span class="pill arc">归档不分发</span></td></tr>
+  </table>
+  <div class="box">
+    <b>编号规则：</b>① 两位数字前缀 <code>00_</code>–<code>04_</code> 为当前已定稿资源；② 后续每产出一节微课样章，顺延编号 <code>05_</code>、<code>06_</code>…
+    并同步更新本说明书与 <code>manifest.md</code>；③ 归档文件置于 <code>归档/</code> 子目录，<b>不纳入分发清单</b>。
+  </div>
+</section>
+
+<section>
+  <h2>三、目录结构（资源包根 = 制作思路/资源包/）</h2>
+  <div class="tree"><span class="d">资源包/</span>
+├─ <span class="f">00_规划_大单元切分与校本课程谋划.html</span>   <span class="c"># No.0 规划</span>
+├─ <span class="f">01_微课样章_让机器读懂中文.html</span>         <span class="c"># No.1 样章（离线可运行）</span>
+├─ <span class="f">02_微课切片表.html</span>                     <span class="c"># No.2 切片</span>
+├─ <span class="f">03_分层任务单.html</span>                     <span class="c"># No.3 任务单</span>
+├─ <span class="f">04_资源包说明书_共创指引.html</span>           <span class="c"># No.4 本文件</span>
+├─ <span class="f">manifest.md</span>                          <span class="c"># 轻量清单（教师速览）</span>
+└─ <span class="d">归档/</span>
+   ├─ <span class="f">K12人工智能通识课程框架-v1.html</span>        <span class="c"># 前期草稿，不分发</span>
+   └─ <span class="f">K12人工智能通识课程框架-v2.html</span>        <span class="c"># 前期草稿，不分发</span></div>
+</section>
+
+<section>
+  <h2>四、局域网分发指引</h2>
+  <div class="box">
+    <b>场景：</b>高中计算机机房多为<b>局域网（LAN）、可离线</b>。所有资源均为<b>单文件 HTML</b>，无需服务器、无需联网、无外部依赖。
+    <ul>
+      <li><b>整包分发：</b>将 <code>资源包/</code> 文件夹整体复制到机房教师机/学生机，双击任意 <code>.html</code> 即可在浏览器打开。</li>
+      <li><b>单节分发：</b>仅复制需要的 <code>0X_*.html</code> 到 U 盘/班级共享，零配置。</li>
+      <li><b>平台依赖说明：</b>切片表已标注 11 节可完全离线、4 节需开放平台、1 节需移动端；断网环境用"离线模拟版"保底（见 No.2 说明）。</li>
+      <li><b>投影/投屏：</b>所有页面响应式，适配教室投影；建议用浏览器"全屏"(F11) 演示。</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>五、微课制作规范（共创基线）</h2>
+  <table>
+    <tr><th>维度</th><th>规范</th></tr>
+    <tr><td>形态</td><td>单文件 HTML（CSS/JS 内联），不引用外网资源、不依赖构建</td></tr>
+    <tr><td>离线</td><td>核心演示用纯前端 JS 实现（如内置分词器/TF-IDF/迷宫搜索），断网可跑</td></tr>
+    <tr><td>结构</td><td>复用 No.1 范式：侧边栏步骤导航 + 逐字稿 + 教师提示黄框 + 可交互演示</td></tr>
+    <tr><td>逐字稿</td><td>每节配教师逐字稿（讲什么、怎么讲），便于新教师直接使用</td></tr>
+    <tr><td>任务单</td><td>每节配"基础+拓展"分层任务单（依 No.3 模板，标注双跨）</td></tr>
+    <tr><td>自测</td><td>交付前用 Node/浏览器验证交互逻辑正确（参考 No.1 分词自测）</td></tr>
+    <tr><td>命名</td><td><code>NN_类型_主题.html</code>，与编号规范一致</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>六、教师共创指引（依"普适性资源共创"）</h2>
+  <div class="kw">
+    <b>共创原则：</b>资源不是一次性交付，而是可迭代、可共建的。任何教师都可基于本包贡献新切片、替换案例、翻译为低学段版本。
+  </div>
+  <ul>
+    <li><b>贡献一节新微课：</b>复制 <code>01_微课样章_让机器读懂中文.html</code> 为模板 → 改内容 → 按编号命名 → 在 No.2 切片表登记 → 更新本说明书与 <code>manifest.md</code>。</li>
+    <li><b>双跨再创作：</b>将某节微课改写为初中/小学版（跨学段），或换成本地生活案例（跨场景），文件名加后缀 <code>-初中版</code> / <code>-XX场景</code>。</li>
+    <li><b>任务单共建：</b>在 <code>03_分层任务单.html</code> 对应节补充"基础/拓展"任务，保持双跨标签。</li>
+    <li><b>版本与回溯：</b>重大修改前复制旧版到 <code>归档/</code> 并注明日期；用 <code>manifest.md</code> 记录每版变更。</li>
+    <li><b>质量门禁：</b>新增资源须通过"单文件 + 离线 + 含逐字稿 + 含任务单 + 自测"五项检查方可入包。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>七、当前进度看板</h2>
+  <table>
+    <tr><th>阶段</th><th>内容</th><th>状态</th></tr>
+    <tr><td>规划</td><td>教材目录提取、大单元切分、知识库灵感</td><td><span class="pill done">完成</span></td></tr>
+    <tr><td>样章</td><td>让机器读懂中文（离线可运行、已自测）</td><td><span class="pill done">完成</span></td></tr>
+    <tr><td>切片</td><td>16 节切片表（时长/重难点/互动/平台依赖）</td><td><span class="pill done">完成</span></td></tr>
+    <tr><td>任务</td><td>16 节分层任务单（基础+拓展、双跨）</td><td><span class="pill done">完成</span></td></tr>
+    <tr><td>打包</td><td>资源包目录、编号、分发与共创指引</td><td><span class="pill done">完成</span></td></tr>
+    <tr><td>扩样章</td><td>其余 15 节微课（按 No.2 批次 1→4）</td><td><span class="pill todo">待启动</span></td></tr>
+  </table>
+  <div class="box"><b>下一步：</b>建议从 No.2 切片表"批次 1（概念基石：1,2,9,12,14）"启动，均为全离线、易产出切片，可快速把系列从 1 节扩充到 6 节。</div>
+</section>
+
+<p class="foot">本说明书为《人工智能初步》校本微课系列第 4 号资源 · 单文件 HTML · 可离线 · 适合局域网复制分发</p>
+</div>
+</body>
+</html>

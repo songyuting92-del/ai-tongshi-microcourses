@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《人工智能初步》全系列微课切片表（第 2 号资源）</title>
+<style>
+  :root{
+    --bg:#f7f9fc; --card:#fff; --ink:#1f2933; --sub:#52606d; --line:#e4e9f0;
+    --brand:#2563eb; --brand2:#0ea5a4; --brand3:#d97706; --soft:#eef4ff;
+    --ok:#16a34a; --warn:#dc2626; --off:#0b6b69;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:14px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px;}
+  header.top{background:linear-gradient(135deg,#1e3a8a,#0ea5a4);color:#fff;border-radius:16px;padding:26px 30px;box-shadow:0 8px 24px rgba(30,58,138,.18);}
+  header.top h1{margin:0 0 6px;font-size:23px;}
+  header.top p{margin:3px 0;opacity:.92;font-size:13px;}
+  .resno{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);padding:3px 12px;border-radius:999px;font-size:12px;margin-top:10px;}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:20px;box-shadow:0 2px 8px rgba(15,23,42,.04);}
+  h2{font-size:18px;margin:0 0 12px;padding-left:11px;border-left:5px solid var(--brand);}
+  h3{font-size:15px;margin:16px 0 8px;color:var(--sub);}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0;}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;}
+  th{background:var(--soft);color:#243b6b;font-weight:700;position:sticky;top:0;}
+  tr:nth-child(even) td{background:#fafcff;}
+  .pg{color:var(--brand);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;}
+  .dur{font-weight:700;color:#9a3412;white-space:nowrap;}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin:1px 2px 0 0;white-space:nowrap;}
+  .off{background:#e8faf8;color:#0b6b69;}     /* 离线可演示 */
+  .api{background:#fef3e2;color:#9a5b00;}      /* 需开放平台API */
+  .mob{background:#eef4ff;color:#243b6b;}      /* 移动端+平台 */
+  .done{background:#dcfce7;color:#15803d;}     /* 已产出样章 */
+  .legend{font-size:12.5px;color:var(--sub);margin:6px 0 4px;}
+  .legend .pill{margin-left:0;margin-right:6px;}
+  .note{font-size:12.5px;color:var(--sub);background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;}
+  .kw{background:var(--soft);border-left:4px solid var(--brand);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0;font-size:13px;}
+  .foot{color:var(--sub);font-size:12px;text-align:center;margin-top:24px;}
+  .grp{font-weight:700;}
+  .g1{color:var(--brand);} .g2{color:var(--brand2);} .g3{color:var(--brand3);}
+  @media(max-width:780px){table{font-size:12px;} th,td{padding:5px 6px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>《人工智能初步》全系列微课切片表</h1>
+  <p>切片基准 = 教材子节页码（逐页扫描提取，p.10–145，共 16 个独立子节）</p>
+  <p>标注维度 = 时长 / 重难点 / 互动点 / 平台依赖　|　衔接资源包编号：本表为第 2 号资源</p>
+  <span class="resno">资源编号：No.2　·　配套：No.0 规划 · No.1 样章（让机器读懂中文）· No.3 任务单</span>
+</header>
+
+<section>
+  <h2>一、切片总览（16 子节 → 微课切片）</h2>
+  <p class="legend">
+    平台依赖图例：
+    <span class="pill off">离线可演示</span> 纯前端 JS 即可运行，无需联网/API（适合局域网分发）
+    <span class="pill api">需开放平台</span> 教材要求调用 腾讯/百度 AI 开放平台 API/SDK
+    <span class="pill mob">移动端+平台</span> 需移动终端 App 配合开放平台
+    <span class="pill done">已出样章</span> 本系列已生成可运行样章
+  </p>
+
+  <h3 class="g1">大单元一　初见人工智能（教材单元 1 + 4 应用体验）</h3>
+  <table>
+    <tr><th>序号</th><th>微课切片（子节）</th><th>页码</th><th>时长</th><th>重难点</th><th>互动点</th><th>平台依赖</th></tr>
+    <tr><td>1</td><td>1.1 人工智能的概念（图灵测试、定义辨析）</td><td class="pg">p.10–17</td><td class="dur">10′</td><td>图灵测试判据；"像人"≠"有智能"的辨析</td><td>在线图灵测试对话判断；辨别生活中的 AI</td><td><span class="pill off">离线可演示</span></td></tr>
+    <tr><td>2</td><td>1.2 人工智能的起源和发展（三次浪潮）</td><td class="pg">p.18–27</td><td class="dur">8′</td><td>三起两落的关键技术与里程碑</td><td>AI 发展时间轴拖拽排序</td><td><span class="pill off">离线可演示</span></td></tr>
+    <tr><td>3</td><td>4.1 体验人工智能开放平台（API/SDK）</td><td class="pg">p.88–91</td><td class="dur">8′</td><td>开放平台的调用方式与能力边界</td><td>查看平台能力清单；规划一次 API 调用</td><td><span class="pill api">需开放平台</span></td></tr>
+    <tr><td>4</td><td>4.2 体验中文文本挖掘（★让机器读懂中文）</td><td class="pg">p.92–103</td><td class="dur">14′</td><td>中文分词 → TF-IDF → 文本向量 → 相似度/分类</td><td>内置 JS 分词器实时演示（已自测通过）</td><td><span class="pill off">离线可演示</span><span class="pill done">已出样章</span></td></tr>
+    <tr><td>5</td><td>4.3 字符识别及其应用（OCR）</td><td class="pg">p.104–107</td><td class="dur">10′</td><td>OCR 原理；手写体识别流程</td><td>调用平台 OCR 识别一段手写体</td><td><span class="pill api">需开放平台</span></td></tr>
+    <tr><td>6</td><td>4.4 人脸识别及其应用</td><td class="pg">p.108–113</td><td class="dur">10′</td><td>人脸检测/特征提取/比对链路</td><td>平台人脸比对演示；讨论活体检测</td><td><span class="pill api">需开放平台</span></td></tr>
+    <tr><td>7</td><td>4.5 语音识别及其应用</td><td class="pg">p.114–123</td><td class="dur">10′</td><td>训练/识别两阶段；端到端识别</td><td>语音转文字实时体验</td><td><span class="pill api">需开放平台</span></td></tr>
+    <tr><td>8</td><td>5.1 智能系统的应用体验（声纹/指纹锁等）</td><td class="pg">p.124–131</td><td class="dur">10′</td><td>生物特征认证；语音合成</td><td>移动端指纹/声纹锁体验</td><td><span class="pill mob">移动端+平台</span></td></tr>
+
+    <tr><td colspan="7" class="grp g2">大单元二　AI 如何"思考"（教材单元 2 + 3）</td></tr>
+    <tr><td>9</td><td>2.1 知识表示发展史（产生式/语义网络/知识图谱）</td><td class="pg">p.28–37</td><td class="dur">10′</td><td>产生式规则；语义网络与知识图谱</td><td>构建"我的家庭"语义网络</td><td><span class="pill off">离线可演示</span></td></tr>
+    <tr><td>10</td><td>2.2 知识的状态—过程表示（状态空间）</td><td class="pg">p.38–45</td><td class="dur">12′</td><td>状态空间描述；猴子摘香蕉、汉诺塔</td><td>状态空间图拖拽/逐步求解</td><td><span class="pill off">离线可演示</span></td></tr>
+    <tr><td>11</td><td>2.3 知识的逻辑表示（一阶谓词逻辑）</td><td class="pg">p.46–51</td><td class="dur">10′</td><td>一阶谓词、量词真值；机器人动作表示</td><td>用谓词表示生活常识</td><td><span class="pill off">离线可演示</span></td></tr>
+    <tr><td>12</td><td>2.4 搜索技术（盲目/启发式，A*）</td><td class="pg">p.52–59</td><td class="dur">12′</td><td>启发式函数；A*/贪婪搜索</td><td>迷宫可视化搜索（复用参考项目_2 A 星）</td><td><span class="pill off">离线可演示</span></td></tr>
+    <tr><td>13</td><td>3.1 机器学习的起源与发展（三类学习）</td><td class="pg">p.60–65</td><td class="dur">8′</td><td>监督/无监督/强化学习区别</td><td>给场景选学习类型</td><td><span class="pill off">离线可演示</span></td></tr>
+    <tr><td>14</td><td>3.2 机器学习的原理、分类与内涵（感知器/阈值）</td><td class="pg">p.66–73</td><td class="dur">12′</td><td>单层感知器；阈值激活；归纳学习</td><td>阈值判断互动演示（参考项目_4 已验证）</td><td><span class="pill off">离线可演示</span></td></tr>
+    <tr><td>15</td><td>3.3 人工神经网络与深度学习（BP、MNIST）</td><td class="pg">p.74–87</td><td class="dur">14′</td><td>神经元/权重；BP 算法；手写数字识别</td><td>神经网络训练演示（TF.js 可离线）</td><td><span class="pill off">离线可演示</span></td></tr>
+
+    <tr><td colspan="7" class="grp g3">大单元三　AI 与人类社会（教材单元 5 辩证思考）</td></tr>
+    <tr><td>16</td><td>5.2 人工智能的巨大价值和潜在威胁（伦理/法规）</td><td class="pg">p.132–145</td><td class="dur">12′</td><td>双刃剑；算法偏见、自主武器、法规</td><td>议题辩论/调研：AI 该不该被用于 XX</td><td><span class="pill off">离线可演示</span></td></tr>
+  </table>
+
+  <div class="note">
+    <b>切片说明：</b>① 序号 4（4.2）已生成离线可运行样章，逻辑经 Node 自测与教材 jieba 结果一致；
+    ② 凡标注"离线可演示"的切片，均可复用本次样章的纯前端范式（内置 JS 演示），无需外部 API，最契合<b>局域网离线分发</b>；
+    ③ 标注"需开放平台"的切片（4.1/4.3/4.4/4.5）教材要求联网调用，建议提供"平台版 + 离线模拟版"双形态，断网环境用模拟版保底。
+  </div>
+</section>
+
+<section>
+  <h2>二、平台依赖汇总与离线化策略</h2>
+  <table>
+    <tr><th>依赖类型</th><th>涉及切片</th><th>教材指定平台</th><th>离线化 / 保底方案</th></tr>
+    <tr><td><span class="pill off">离线可演示</span></td><td>1,2,4,9,10,11,12,13,14,15,16（共 11 节）</td><td>无需</td><td>纯前端 JS 演示，直接局域网分发</td></tr>
+    <tr><td><span class="pill api">需开放平台</span></td><td>3(4.1),5(4.3),6(4.4),7(4.5)（共 4 节）</td><td>腾讯 AI 开放平台 / 百度 AI 开放平台</td><td>截图录屏 + 离线模拟交互（流程图/伪代码演练）</td></tr>
+    <tr><td><span class="pill mob">移动端+平台</span></td><td>8(5.1)（共 1 节）</td><td>移动端 App + 开放平台</td><td>课堂统一体验 + 原理动画离线讲解</td></tr>
+  </table>
+  <div class="kw">
+    <b>结论：</b>16 节中 <b>11 节可完全离线</b>（占 69%），4 节依赖开放平台、1 节依赖移动端。建议资源包以"离线核心 + 平台扩展"双轨组织，
+    确保<b>无网机房 / 局域网</b>也能完整授课，平台调用仅作能力拓展演示。
+  </div>
+</section>
+
+<section>
+  <h2>三、下一步切片生产优先级</h2>
+  <table>
+    <tr><th>批次</th><th>切片</th><th>理由</th></tr>
+    <tr><td><b>已交付</b></td><td>4（让机器读懂中文）</td><td>样章闭环验证，范式已定</td></tr>
+    <tr><td>批次 1（概念基石）</td><td>1,2,9,12,14</td><td>概念/状态空间/搜索/阈值是通识基础，全离线、易产出</td></tr>
+    <tr><td>批次 2（学习内核）</td><td>10,11,13,15</td><td>逻辑表示/神经网络，需设计可视化演示</td></tr>
+    <tr><td>批次 3（应用体验）</td><td>3,5,6,7,8</td><td>依赖开放平台/移动端，需准备保底模拟版</td></tr>
+    <tr><td>批次 4（思辨收官）</td><td>16</td><td>伦理思辨，配辩论/调研任务单</td></tr>
+  </table>
+</section>
+
+<p class="foot">本切片表为《人工智能初步》校本微课系列第 2 号资源 · 单文件 HTML · 可离线 · 适合局域网复制分发</p>
+</div>
+</body>
+</html>
