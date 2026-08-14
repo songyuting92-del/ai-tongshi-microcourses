@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI实验室-人工智能的起源和发展-离线版</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --nav1: #0f3d2e; --nav2: #064e3b;
+      --orange: #f59e0b; --green: #16a34a; --red: #dc2626; --purple: #9333ea; --teal: #0d9488;
+      --yellow-bg: #fef3c7; --yellow-border: #fcd34d;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: linear-gradient(180deg, var(--nav1), var(--nav2)); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .logo { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .logo .small { font-size: 12px; letter-spacing: .18em; color: #6ee7b7; font-weight: 700; }
+    .logo .title { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .logo .sub { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.55; }
+    .nav { padding: 14px; display: grid; gap: 8px; }
+    .nav-btn { border: 0; background: transparent; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px; border-radius: 14px; cursor: pointer; transition: .2s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.95); }
+    .nav-btn.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .nav-btn .icon { width: 28px; text-align: center; font-size: 20px; }
+    .nav-btn .meta { flex: 1; }
+    .nav-btn .step-no { font-size: 11px; opacity: .7; }
+    .nav-btn .label { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .nav-btn .pill { width: 5px; height: 24px; border-radius: 999px; background: #34d399; display: none; }
+    .nav-btn.active .pill { display: block; }
+    .progress-wrap { margin-top: auto; padding: 18px 20px 22px; border-top: 1px solid rgba(255,255,255,.12); }
+    .progress-wrap .txt { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #34d399; width: 0; transition: .35s ease; }
+    .progress-val { text-align: right; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar .step-icon { font-size: 28px; }
+    .topbar .meta1 { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .topbar .meta2 { font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: #475569; padding: 9px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #0f766e; }
+    .content { padding: 24px; overflow: auto; flex: 1; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    h1, h2, h3, p { margin: 0; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .section-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 14px; }
+    .teacher-note { background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: #854d0e; border-radius: 16px; padding: 14px 16px; line-height: 1.8; position: relative; box-shadow: 0 8px 20px rgba(217, 119, 6, .08); }
+    .teacher-note::before { content: "逐字稿·教师提示"; display: inline-block; font-size: 12px; font-weight: 800; color: white; background: #f59e0b; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .hero { min-height: 220px; border-radius: 22px; overflow: hidden; position: relative; display: flex; align-items: end; background: linear-gradient(135deg, rgba(13,148,136,.30), rgba(15,23,42,.6)), radial-gradient(circle at 20% 20%, rgba(52,211,153,.45), transparent 30%), radial-gradient(circle at 85% 20%, rgba(56,189,248,.32), transparent 28%), linear-gradient(135deg, #0f3d2e, #0f172a); }
+    .hero-inner { position: relative; z-index: 1; padding: 24px; color: white; }
+    .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: .18em; color: #6ee7b7; }
+    .hero h1 { margin-top: 6px; font-size: 34px; font-weight: 900; }
+    .hero p { margin-top: 8px; color: rgba(255,255,255,.82); }
+    .scenario { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px; line-height: 1.8; }
+    .scenario h3 { font-size: 18px; color: #1e3a8a; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .concept { border-radius: 16px; padding: 16px; border: 1px solid; text-align: center; }
+    .concept .big { font-size: 24px; font-weight: 900; }
+    .concept .small { font-size: 13px; margin-top: 6px; opacity: .82; }
+    .c-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .c-orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .c-purple { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .c-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .c-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+    .c-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .term-box { border-radius: 18px; padding: 18px; border-left: 5px solid; line-height: 1.8; background: #fff; }
+    .term-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { color: white; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .dark-box { background: #0f172a; color: white; border-radius: 18px; padding: 18px; }
+    .dark-box .q { display: flex; gap: 10px; margin-top: 10px; color: #cbd5e1; line-height: 1.7; }
+    .congrats { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 16px; padding: 18px; text-align: center; }
+    .footer-tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+    .judge-row { display: flex; gap: 10px; align-items-center; flex-wrap: wrap; margin-top: 10px; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; color: #475569; }
+    .mini-btn.yes { border-color: #34d399; color: #047857; }
+    .mini-btn.no { border-color: #fca5a5; color: #b91c1c; }
+    .reveal { font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-top: 8px; line-height: 1.7; }
+    .reveal.ok { background: #dcfce7; color: #166534; }
+    .reveal.no { background: #fee2e2; color: #991b1b; }
+    .summary-item { border-left: 4px solid; border-radius: 0 16px 16px 0; padding: 16px; display: flex; gap: 12px; align-items: flex-start; background:#fff; }
+    .summary-num { width: 34px; height: 34px; border-radius: 999px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    .timeline { position: relative; border-left: 3px solid #cbd5e1; margin-left: 12px; padding-left: 18px; display: grid; gap: 10px; }
+    .timeline .dot { position: relative; }
+    .timeline .dot::before { content:""; position:absolute; left:-27px; top:6px; width:14px; height:14px; border-radius:999px; background:#0d9488; box-shadow:0 0 0 4px #ccfbf1; }
+    @media (max-width: 900px) { .app { display: block; } .sidebar { width: 100%; } .main { min-height: 0; } .topbar { padding: 12px 14px; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions .btn { flex: 1; } .content { padding: 14px; } .grid-3, .grid-2 { grid-template-columns: 1fr; } .nav { grid-template-columns: repeat(2, 1fr); } .nav-btn { min-height: 72px; } }
+    @media (max-width: 560px) { .nav { grid-template-columns: 1fr; } .hero h1 { font-size: 28px; } .section-title { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="small">AI 实验室</div>
+        <div class="title">人工智能的起源和发展</div>
+        <div class="sub">离线教学版网页<br>双击即可打开使用</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="progress-wrap">
+        <div class="txt">学习进度</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
+        <div class="progress-val" id="progressVal">1 / 6</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="step-icon" id="topIcon">🕰️</div>
+          <div>
+            <div class="meta1" id="topMeta1">第 1 步 / 共 6 步</div>
+            <div class="meta2" id="topMeta2">问题引入</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn">← 上一步</button>
+          <button class="btn primary" id="nextBtn">下一步 →</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="container">
+          <section class="page active" id="page-0"></section>
+          <section class="page" id="page-1"></section>
+          <section class="page" id="page-2"></section>
+          <section class="page" id="page-3"></section>
+          <section class="page" id="page-4"></section>
+          <section class="page" id="page-5"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id:0, label:"引入", icon:"🕰️", title:"问题引入" },
+      { id:1, label:"三浪潮", icon:"🌊", title:"三次发展浪潮" },
+      { id:2, label:"里程碑", icon:"🏛️", title:"重大历史事件" },
+      { id:3, label:"驱动力", icon:"⚙️", title:"三大驱动因素" },
+      { id:4, label:"AlphaGo", icon:"🎯", title:"AlphaGo 启示" },
+      { id:5, label:"总结", icon:"✅", title:"通识要点" }
+    ];
+    let currentStep = 0;
+    let activeEra = 0;
+    let activeDriver = 0;
+    let mileDone = new Set();
+    let alphaDone = new Set();
+    let dquizDone = new Set();
+
+    function teacherNote(text){ return `<div class="teacher-note">${text}</div>`; }
+
+    // 三次发展浪潮（教材 p.18-20）
+    const WAVES = [
+      { name:"第一次浪潮", period:"1956 – 1980 前后", tag:"#14b8a6", boxbg:"#f0fdfa", txt:"#115e59",
+        up:"1956–1974 黄金期：符号方法引入语义处理、出现基于知识的方法、人机交互成为可能；发明多种有重大影响算法，造出初步智能机器。研究者普遍认为 AI 取代人类只是时间问题。",
+        down:"1974–1980 低谷：逻辑证明器、感知器、增强学习只能完成指定工作，超出范围便无法应对；研发机构热情冷却、资助缩减，AI 第一次步入低谷。",
+        hot:"人工智能诞生并快速发展，但技术瓶颈难以突破" },
+      { name:"第二次浪潮", period:"1980 年代初 – 20 世纪末", tag:"#f97316", boxbg:"#fff7ed", txt:"#9a3412",
+        up:"专家系统繁荣：卡耐基梅隆为 DEC 公司造出专家系统，每年帮其节约约 4000 万美元；并设计了 LISP 语言与 LISP 计算机。",
+        down:"LISP 机价格昂贵、难以维护、难大范围普及，硬件市场萎缩，专家系统逐渐淡出；经费热情下降，AI 第二次进入低谷。",
+        hot:"模型突破带动初步产业化，但推广应用存在成本障碍" },
+      { name:"第三次浪潮", period:"21 世纪初 – 至今", tag:"#a855f7", boxbg:"#faf5ff", txt:"#6b21a8",
+        up:"互联网普及、传感器泛在、大数据涌现、电子商务与信息社区兴起；以 2006 年深度学习模型提出为标志，类脑计算、强化学习突破；AlphaGo(2016)脱颖而出，专用→通用→抽象型智能。",
+        down:"隐患：AI 可能取代大量岗位、结构性失业更严重；隐私保护（数据拥有权、隐私权、许可权）界定困难。",
+        hot:"信息时代催生新一代人工智能，但未来发展存在诸多隐患" }
+    ];
+
+    // 重大历史事件（教材表 1.2.1）
+    const MILES = [
+      { year:"1950", title:"图灵测试", text:"图灵提出著名的图灵测试，至今仍是人工智能的重要测试手段之一。" },
+      { year:"1951", title:"首台神经网络机", text:"马文·明斯基建造第一台神经网络机 SNARC（随机神经模拟强化计算器）。" },
+      { year:"1956", title:"达特茅斯会议", text:"人工智能诞生的标志性事件，会上正式确立了\"人工智能\"的概念。" },
+      { year:"1980s", title:"专家系统", text:"卡耐基梅隆为 DEC 制造专家系统，每年节约约 4000 万美元，AI 初步产业化。" },
+      { year:"1997", title:"深蓝胜卡斯帕罗夫", text:"IBM\"深蓝\"战胜国际象棋世界冠军（教材大事年表列入此年）。" },
+      { year:"2006", title:"深度学习提出", text:"深度学习模型被提出，成为第三次浪潮的起点与标志。" },
+      { year:"2011", title:"智慧问答系统", text:"教材大事年表列入 2011 年，问答类 AI 系统开始崭露头角。" },
+      { year:"2016", title:"AlphaGo", text:"AlphaGo 战胜围棋世界冠军李世石，展现超越人类的专用智能。" }
+    ];
+
+    // 三大驱动因素（教材 p.20-23）
+    const DRIVERS = [
+      { key:"数据", icon:"📊", color:"c-blue", boxbg:"#eff6ff",
+        def:"大数据（Big Data）：以容量大、类型多、存取速度快、应用价值高为主要特征的数据集合。",
+        ex:"来源：监测传感数据、互联网行为、用户生成内容、音视频、研究机构数据。数据呈指数增长，是 AI 自主学习和知识管理的基础。" },
+      { key:"算法", icon:"🧮", color:"c-teal", boxbg:"#f0fdfa",
+        def:"让机器\"会学、会搜、会优化\"的方法集合。",
+        ex:"遗传算法(1975 Holland)、粒子群优化 PSO、蚁群算法(1992 Dorigo)、深度学习、强化学习、蒙特卡罗树搜索 MCTS 等。" },
+      { key:"算力", icon:"⚡", color:"c-orange", boxbg:"#fff7ed",
+        def:"底层核心能力——人工智能处理器（芯片）的计算能力。",
+        ex:"GPU（并行强，12 个 GPU≈2000 个 CPU）、FPGA（可重配、适合云端）、ASIC（专用高效）。AlphaGo 依赖上千 CPU 与数百 GPU。" }
+    ];
+
+    // AlphaGo 技术组成（教材表 1.2.3）
+    const ALPHA = [
+      { n:"走棋网络 Policy", d:"给定当前局面，预测/采样下一步的走棋。", c:"c-teal" },
+      { n:"快速走子 Fast Rollout", d:"目标同走棋网络，但速度约快 1000 倍。", c:"c-blue" },
+      { n:"估值网络 Value", d:"评估当前局面的优劣（赢面有多大）。", c:"c-orange" },
+      { n:"蒙特卡罗树搜索 MCTS", d:"在众多候选中搜索并计算最优走法。", c:"c-purple" }
+    ];
+
+    const DQUIZ = [
+      { t:"下面哪一项属于\"算力\"？", opt:["海量训练数据","GPU 芯片","遗传算法"], ans:1, why:"GPU 等 AI 芯片提供底层计算能力，是\"算力\"；数据是原料，算法是方法。" },
+      { t:"第三次浪潮的起点标志是？", opt:["1956 达特茅斯会议","2006 深度学习提出","1997 深蓝"], ans:1, why:"以 2006 年深度学习模型提出为标志，AI 迎来第三次浪潮。" }
+    ];
+
+    function renderNav(){
+      const nav=document.getElementById('nav');
+      nav.innerHTML = STEPS.map(step=>`
+        <button class="nav-btn ${step.id===currentStep?'active':''}" data-step="${step.id}">
+          <div class="icon">${step.icon}</div>
+          <div class="meta"><div class="step-no">第 ${step.id+1} 步</div><div class="label">${step.label}</div></div>
+          <div class="pill"></div>
+        </button>`).join('');
+      nav.querySelectorAll('.nav-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{ currentStep=Number(btn.dataset.step); updateUI(); });
+      });
+    }
+
+    function renderStep0(){
+      return `
+        <div class="stack">
+          <div class="hero">
+            <div class="hero-inner">
+              <div class="kicker">人工智能实验室 · 起源与发展</div>
+              <h1>人工智能的起源和发展</h1>
+              <p>从 1956 年一场会议，到今天随处可见的 AI——它经历了怎样的"两起两落"？</p>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>💬 真实场景</h3>
+            <p>1956 年，一群科学家在美国达特茅斯开会，第一次正式提出"人工智能"这个词。此后 60 多年里，AI 曾让人狂热，也曾被人们抛弃，直到今天又强势归来。</p>
+            <p style="margin-top:8px;"><strong>请你想一想：为什么 AI 会"热一阵、冷一阵"？今天这一波热潮，和前两次有什么不同？</strong></p>
+            <p style="margin-top:8px; color:#475569;">要回答这些问题，我们沿着"三次浪潮 → 重大事件 → 三大驱动 → 典型案例"一路看下去。</p>
+          </div>
+          ${teacherNote('用"热一阵冷一阵"的矛盾切入，避免一上来就背年份。先建立直觉：技术演进像波浪，不是直线上升。后面再用时间轴把直觉坐实。')}
+          <div class="grid-3">
+            <div class="concept c-teal"><div class="big">三次浪潮</div><div class="small">两起两落</div></div>
+            <div class="concept c-orange"><div class="big">三大驱动</div><div class="small">数据·算法·算力</div></div>
+            <div class="concept c-purple"><div class="big">AlphaGo</div><div class="small">专用智能巅峰</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep1(){
+      const tabs = WAVES.map((w,i)=>{
+        const on = i===activeEra;
+        return `<button class="mini-btn ${on?'yes':''}" data-era="${i}" style="${on?`background:${w.tag};color:#fff;border-color:${w.tag};`:''}">${w.name}</button>`;
+      }).join('');
+      const w = WAVES[activeEra];
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">人工智能的三次浪潮</div>
+            <div class="section-sub">点击切换，对比每一次浪潮的"热"与"冷"。</div>
+          </div>
+          ${teacherNote('强调"波浪"直觉：技术不是一直向上，而是有高潮有低谷。三次浪潮的根本差别在于技术突破 + 外部环境（数据、算力）是否到位。')}
+          <div class="judge-row">${tabs}</div>
+          <div class="term-box" style="border-left-color:${w.tag}; background:${w.boxbg};">
+            <div class="term-head"><span class="tag" style="background:${w.tag};">${w.name}</span><strong style="color:${w.txt};">${w.period}</strong></div>
+            <div style="margin-top:6px;"><strong>热潮：</strong>${w.up}</div>
+            <div style="margin-top:10px;"><strong>低谷：</strong>${w.down}</div>
+          </div>
+          <div class="scenario"><h3>💡 一句话记忆</h3><p>"${w.hot}"——教材对每一浪潮的概括，记住这句就能抓住特征。</p></div>
+        </div>`;
+    }
+
+    function renderStep2(){
+      const items = MILES.map((m,i)=>{
+        const open = mileDone.has(i);
+        return `
+          <div class="quiz-card" data-mile="${i}" style="cursor:pointer;">
+            <div style="display:flex;gap:12px;align-items:center;">
+              <div style="font-weight:900;font-size:20px;color:#0d9488;min-width:70px;">${m.year}</div>
+              <div style="font-weight:800;">${m.title}</div>
+            </div>
+            ${open ? `<div style="margin-top:8px;color:#475569;line-height:1.7;">${m.text}</div>` : `<div style="margin-top:8px;color:#94a3b8;font-size:13px;">点击展开 ▾</div>`}
+          </div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">重大历史事件</div>
+            <div class="section-sub">点击每个年份，看看它为什么重要。</div>
+          </div>
+          ${teacherNote('里程碑不必死记硬背所有年份。重点理解三件事：1956 达特茅斯=AI 正式诞生；2006 深度学习=第三次浪潮起点；2016 AlphaGo=专用智能巅峰。其余点到为止。')}
+          <div class="grid-2">${items}</div>
+          <div class="rule-box" style="background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:12px 14px;color:#475569;line-height:1.7;">
+            已展开 <strong id="mileCount">${mileDone.size}</strong> / ${MILES.length} 个事件。记号：<strong>1956 诞生 → 2006 深度学习 → 2016 AlphaGo</strong>，是贯穿本课的三颗"钉子"。
+          </div>
+        </div>`;
+    }
+
+    function renderStep3(){
+      const tabs = DRIVERS.map((d,i)=>{
+        const on = i===activeDriver;
+        return `<button class="mini-btn ${on?'yes':''}" data-driver="${i}" style="${on?`background:var(--teal);color:#fff;border-color:var(--teal);`:''}">${d.icon} ${d.key}</button>`;
+      }).join('');
+      const d = DRIVERS[activeDriver];
+      const quizzes = DQUIZ.map((q,i)=>{
+        const revealed = dquizDone.has(i);
+        const btns = q.opt.map((o,j)=>`<button class="mini-btn" data-dquiz="${i}" data-dans="${j}">${o}</button>`).join('');
+        const rev = revealed ? `<div class="reveal ${'ok'}"><strong>答案：${q.opt[q.ans]}</strong>　${q.why}</div>` : '';
+        return `<div class="quiz-card"><div style="font-size:14px;font-weight:700;line-height:1.7;">${i+1}. ${q.t}</div><div class="judge-row">${btns}</div>${rev}</div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">推动 AI 的三大驱动因素</div>
+            <div class="section-sub">数据、算法、算力，三者缺一不可。点击查看每一项。</div>
+          </div>
+          ${teacherNote('用"做饭"类比帮助理解：数据=食材，算法=菜谱，算力=灶火。再好的菜谱，没有食材和火也做不出菜。三者协同才有今天的 AI。')}
+          <div class="judge-row">${tabs}</div>
+          <div class="term-box" style="border-left-color:${d.color==='c-blue'?'#1d4ed8':d.color==='c-teal'?'#14b8a6':'#f97316'}; background:${d.boxbg};">
+            <div class="term-head"><span class="tag" style="background:${d.color==='c-blue'?'#1d4ed8':d.color==='c-teal'?'#14b8a6':'#f97316'};">${d.icon} ${d.key}</span></div>
+            <div><strong>是什么：</strong>${d.def}</div>
+            <div style="margin-top:10px;"><strong>举例：</strong>${d.ex}</div>
+          </div>
+          <div>
+            <div class="section-sub" style="margin-bottom:8px;">小测验：检验你是否分清三者</div>
+            <div class="stack">${quizzes}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep4(){
+      const cards = ALPHA.map((a,i)=>{
+        const open = alphaDone.has(i);
+        return `
+          <div class="quiz-card" data-alpha="${i}" style="cursor:pointer;">
+            <div style="font-weight:800;color:#115e59;">${a.n}</div>
+            ${open ? `<div style="margin-top:8px;color:#475569;line-height:1.7;">${a.d}</div>` : `<div style="margin-top:8px;color:#94a3b8;font-size:13px;">点击展开说明 ▾</div>`}
+          </div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">AlphaGo 带给我们的启示</div>
+            <div class="section-sub">一个 AI 如何学会下围棋？它由哪些"零件"组成？</div>
+          </div>
+          ${teacherNote('AlphaGo 是第三次浪潮的招牌案例。不必讲清每个网络细节，重点是让学生看到：强大 AI = 多个技术模块 + 海量数据 + 强大算力 的组合，而非单一"魔法"。')}
+          <div class="grid-2">${cards}</div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">🤖 AlphaGo Zero：无师自通</div>
+            <div style="margin-top:8px;line-height:1.8;color:#e2e8f0;">它从一张空白棋盘和游戏规则开始，不参考任何人类棋谱，仅靠<strong style="color:#34d399;">自我对弈</strong>产生数据、用<strong style="color:#34d399;">强化学习</strong>不断优化，几天内就以 <strong style="color:#34d399;">100∶0</strong> 绝杀前辈 AlphaGo。这说明：即使没有大量训练数据，机器也能自己找到解决问题的方法。</div>
+          </div>
+          <div class="scenario"><h3>🧩 课堂小活动</h3><p>同桌互相说一说：AlphaGo 的"数据、算法、算力"分别体现在哪里？它和第一节里"会算题的计算器"本质区别又是什么？</p></div>
+        </div>`;
+    }
+
+    function renderStep5(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">通识要点</div>
+            <div class="section-sub">把"人工智能的起源和发展"归纳成三句话。</div>
+          </div>
+          ${teacherNote('总结回扣引入时的矛盾：AI 不是一直向上，而是"两起两落"；今天这一波靠的是数据+算法+算力的合力。鼓励学生用自己的话复述三大驱动。')}
+          <div class="stack">
+            <div class="summary-item" style="border-left-color:#14b8a6; background:#f0fdfa;">
+              <div class="summary-num" style="background:#14b8a6;">①</div>
+              <div><strong>AI 经历了三次浪潮（两起两落）</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">1956 达特茅斯诞生 → 1980s 专家系统产业化 → 2006 深度学习开启第三次浪潮。前两次因技术瓶颈与成本归于沉寂。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#f97316; background:#fff7ed;">
+              <div class="summary-num" style="background:#f97316;">②</div>
+              <div><strong>三大驱动：数据 · 算法 · 算力</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">三者协同才催生新一代 AI——数据像食材、算法像菜谱、算力像灶火，缺一不可。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#a855f7; background:#faf5ff;">
+              <div class="summary-num" style="background:#a855f7;">③</div>
+              <div><strong>AlphaGo 标志着专用智能的巅峰</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">强大 AI = 多技术模块 + 海量数据 + 强大算力的组合；AlphaGo Zero 更证明机器可"无师自通"。</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 延伸思考</div>
+            <div class="q"><strong style="color:#34d399;">Q1</strong><span>前两次浪潮都"凉"了，今天这一波会不会也凉？什么能让它走得更远？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q2</strong><span>如果让你给"三大驱动"再补一个，你会加什么？（提示：人、制度、能源…）</span></div>
+            <div class="q"><strong style="color:#34d399;">Q3</strong><span>AlphaGo Zero 不靠人类棋谱也能变强，这让你对"学习"有什么新想法？</span></div>
+          </div>
+          <div class="congrats">
+            <div style="font-size:30px;">🎉</div>
+            <div style="font-weight:900;color:#064e3b;margin-top:4px;">恭喜完成本节课！</div>
+            <div style="margin-top:6px;color:#0f766e;">你已理解：AI 的三次浪潮、重大里程碑、以及数据/算法/算力三大驱动</div>
+            <div class="footer-tools"><button class="btn" id="restartBtn">重新学习</button><button class="btn" id="goWaveBtn">回到三浪潮</button></div>
+          </div>
+        </div>`;
+    }
+
+    function renderPages(){
+      document.getElementById('page-0').innerHTML = renderStep0();
+      document.getElementById('page-1').innerHTML = renderStep1();
+      document.getElementById('page-2').innerHTML = renderStep2();
+      document.getElementById('page-3').innerHTML = renderStep3();
+      document.getElementById('page-4').innerHTML = renderStep4();
+      document.getElementById('page-5').innerHTML = renderStep5();
+
+      document.querySelectorAll('[data-era]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ activeEra=Number(btn.dataset.era); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-mile]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ mileDone.add(Number(btn.dataset.mile)); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-driver]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ activeDriver=Number(btn.dataset.driver); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-dquiz]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ dquizDone.add(Number(btn.dataset.dquiz)); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-alpha]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ alphaDone.add(Number(btn.dataset.alpha)); renderPages(); syncStepVisibility(); });
+      });
+      const restartBtn = document.getElementById('restartBtn');
+      if(restartBtn) restartBtn.addEventListener('click',()=>{ currentStep=0; updateUI(); });
+      const goWaveBtn = document.getElementById('goWaveBtn');
+      if(goWaveBtn) goWaveBtn.addEventListener('click',()=>{ currentStep=1; updateUI(); });
+    }
+
+    function syncStepVisibility(){
+      document.querySelectorAll('.page').forEach((page,i)=> page.classList.toggle('active', i===currentStep));
+    }
+    function updateUI(){
+      renderNav(); renderPages(); syncStepVisibility();
+      const step = STEPS[currentStep];
+      document.getElementById('topIcon').textContent = step.icon;
+      document.getElementById('topMeta1').textContent = `第 ${currentStep+1} 步 / 共 ${STEPS.length} 步`;
+      document.getElementById('topMeta2').textContent = step.title;
+      document.getElementById('progressInner').style.width = `${((currentStep+1)/STEPS.length)*100}%`;
+      document.getElementById('progressVal').textContent = `${currentStep+1} / ${STEPS.length}`;
+      document.getElementById('prevBtn').disabled = currentStep===0;
+      document.getElementById('nextBtn').disabled = currentStep===STEPS.length-1;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    document.getElementById('prevBtn').addEventListener('click',()=>{ if(currentStep>0){ currentStep-=1; updateUI(); } });
+    document.getElementById('nextBtn').addEventListener('click',()=>{ if(currentStep<STEPS.length-1){ currentStep+=1; updateUI(); } });
+    updateUI();
+  </script>
+</body>
+</html>
