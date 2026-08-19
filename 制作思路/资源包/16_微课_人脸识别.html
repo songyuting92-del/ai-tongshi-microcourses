@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI实验室-人脸识别-离线版</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --nav1: #0f3d2e; --nav2: #064e3b;
+      --orange: #f59e0b; --green: #16a34a; --red: #dc2626; --purple: #9333ea; --teal: #0d9488;
+      --yellow-bg: #fef3c7; --yellow-border: #fcd34d;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: linear-gradient(180deg, var(--nav1), var(--nav2)); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .logo { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .logo .small { font-size: 12px; letter-spacing: .18em; color: #6ee7b7; font-weight: 700; }
+    .logo .title { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .logo .sub { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.55; }
+    .nav { padding: 14px; display: grid; gap: 8px; }
+    .nav-btn { border: 0; background: transparent; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px; border-radius: 14px; cursor: pointer; transition: .2s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.95); }
+    .nav-btn.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .nav-btn .icon { width: 28px; text-align: center; font-size: 20px; }
+    .nav-btn .meta { flex: 1; }
+    .nav-btn .step-no { font-size: 11px; opacity: .7; }
+    .nav-btn .label { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .nav-btn .pill { width: 5px; height: 24px; border-radius: 999px; background: #34d399; display: none; }
+    .nav-btn.active .pill { display: block; }
+    .progress-wrap { margin-top: auto; padding: 18px 20px 22px; border-top: 1px solid rgba(255,255,255,.12); }
+    .progress-wrap .txt { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #34d399; width: 0; transition: .35s ease; }
+    .progress-val { text-align: right; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar .step-icon { font-size: 28px; }
+    .topbar .meta1 { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .topbar .meta2 { font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: #475569; padding: 9px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #0f766e; }
+    .content { padding: 24px; overflow: auto; flex: 1; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    h1, h2, h3, p { margin: 0; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .section-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 14px; }
+    .teacher-note { background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: #854d0e; border-radius: 16px; padding: 14px 16px; line-height: 1.8; position: relative; box-shadow: 0 8px 20px rgba(217, 119, 6, .08); }
+    .teacher-note::before { content: "逐字稿·教师提示"; display: inline-block; font-size: 12px; font-weight: 800; color: white; background: #f59e0b; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .hero { min-height: 220px; border-radius: 22px; overflow: hidden; position: relative; display: flex; align-items: end; background: linear-gradient(135deg, rgba(13,148,136,.30), rgba(15,23,42,.6)), radial-gradient(circle at 20% 20%, rgba(52,211,153,.45), transparent 30%), radial-gradient(circle at 85% 20%, rgba(56,189,248,.32), transparent 28%), linear-gradient(135deg, #0f3d2e, #0f172a); }
+    .hero-inner { position: relative; z-index: 1; padding: 24px; color: white; }
+    .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: .18em; color: #6ee7b7; }
+    .hero h1 { margin-top: 6px; font-size: 34px; font-weight: 900; }
+    .hero p { margin-top: 8px; color: rgba(255,255,255,.82); }
+    .scenario { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px; line-height: 1.8; }
+    .scenario h3 { font-size: 18px; color: #1e3a8a; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .concept { border-radius: 16px; padding: 16px; border: 1px solid; text-align: center; }
+    .concept .big { font-size: 24px; font-weight: 900; }
+    .concept .small { font-size: 13px; margin-top: 6px; opacity: .82; }
+    .c-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .c-orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .c-purple { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .c-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .c-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+    .c-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .term-box { border-radius: 18px; padding: 18px; border-left: 5px solid; line-height: 1.8; background: #fff; }
+    .term-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { color: white; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .dark-box { background: #0f172a; color: white; border-radius: 18px; padding: 18px; }
+    .dark-box .q { display: flex; gap: 10px; margin-top: 10px; color: #cbd5e1; line-height: 1.7; }
+    .congrats { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 16px; padding: 18px; text-align: center; }
+    .footer-tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+    .judge-row { display: flex; gap: 10px; align-items-center; flex-wrap: wrap; margin-top: 10px; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; color: #475569; }
+    .mini-btn.yes { border-color: #34d399; color: #047857; }
+    .mini-btn.no { border-color: #fca5a5; color: #b91c1c; }
+    .reveal { font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-top: 8px; line-height: 1.7; }
+    .reveal.ok { background: #dcfce7; color: #166534; }
+    .reveal.no { background: #fee2e2; color: #991b1b; }
+    .summary-item { border-left: 4px solid; border-radius: 0 16px 16px 0; padding: 16px; display: flex; gap: 12px; align-items: flex-start; background:#fff; }
+    .summary-num { width: 34px; height: 34px; border-radius: 999px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    .timeline { position: relative; border-left: 3px solid #cbd5e1; margin-left: 12px; padding-left: 18px; display: grid; gap: 10px; }
+    .timeline .dot { position: relative; }
+    .timeline .dot::before { content:""; position:absolute; left:-27px; top:6px; width:14px; height:14px; border-radius:999px; background:#0d9488; box-shadow:0 0 0 4px #ccfbf1; }
+    @media (max-width: 900px) { .app { display: block; } .sidebar { width: 100%; } .main { min-height: 0; } .topbar { padding: 12px 14px; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions .btn { flex: 1; } .content { padding: 14px; } .grid-3, .grid-2 { grid-template-columns: 1fr; } .nav { grid-template-columns: repeat(2, 1fr); } .nav-btn { min-height: 72px; } }
+    @media (max-width: 560px) { .nav { grid-template-columns: 1fr; } .hero h1 { font-size: 28px; } .section-title { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="small">AI 实验室</div>
+        <div class="title">人脸识别</div>
+        <div class="sub">离线教学版网页<br>双击即可打开使用</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="progress-wrap">
+        <div class="txt">学习进度</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
+        <div class="progress-val" id="progressVal">1 / 6</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="step-icon" id="topIcon">🙂</div>
+          <div>
+            <div class="meta1" id="topMeta1">第 1 步 / 共 6 步</div>
+            <div class="meta2" id="topMeta2">问题引入</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn">← 上一步</button>
+          <button class="btn primary" id="nextBtn">下一步 →</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="container">
+          <section class="page active" id="page-0"></section>
+          <section class="page" id="page-1"></section>
+          <section class="page" id="page-2"></section>
+          <section class="page" id="page-3"></section>
+          <section class="page" id="page-4"></section>
+          <section class="page" id="page-5"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id:0, label:"引入", icon:"🙂", title:"问题引入" },
+      { id:1, label:"人脸检测", icon:"🎯", title:"人脸检测与属性分析" },
+      { id:2, label:"特征提取", icon:"🧬", title:"关键点与特征提取" },
+      { id:3, label:"比对与验证", icon:"⚖️", title:"1:1 验证与 1:N 识别" },
+      { id:4, label:"应用与隐私", icon:"🔐", title:"应用场景与隐私风险" },
+      { id:5, label:"总结", icon:"✅", title:"通识要点" }
+    ];
+    let currentStep = 0;
+    let sceneIdx = 0;
+    let detectOn = false;
+    let kpStage = 0;
+    let pairL = "A1";
+    let pairR = "A2";
+    let thresh = 80;
+    let probeId = "A2";
+    let searchDone = false;
+    let faceAppDone = new Set();
+    let lqPick = {};
+
+    function teacherNote(text){ return `<div class="teacher-note">${text}</div>`; }
+
+    // ===== 模拟人脸样本：v 为简化后的 8 维特征向量（真实系统常为 128 维以上）=====
+    const FACES = {
+      A1: { who:"甲", name:"甲 · 证件照", variant:"front", v:[0.90,0.15,0.85,0.20,0.80,0.25,0.75,0.30] },
+      A2: { who:"甲", name:"甲 · 微笑抓拍", variant:"smile", v:[0.86,0.19,0.81,0.24,0.84,0.21,0.79,0.26] },
+      A3: { who:"甲", name:"甲的照片翻拍", variant:"front", photo:true, v:[0.89,0.16,0.84,0.21,0.79,0.26,0.74,0.31] },
+      B1: { who:"乙", name:"乙 · 证件照", variant:"front", v:[0.20,0.85,0.25,0.80,0.30,0.75,0.35,0.70] },
+      B2: { who:"乙", name:"乙 · 侧脸抓拍", variant:"side", v:[0.25,0.80,0.30,0.75,0.25,0.80,0.30,0.75] },
+      C1: { who:"丙", name:"丙 · 证件照", variant:"front", v:[0.85,0.80,0.20,0.25,0.75,0.70,0.30,0.35] },
+      D1: { who:"丁", name:"丁 · 证件照", variant:"front", v:[0.25,0.30,0.75,0.70,0.20,0.35,0.80,0.85] },
+      X1: { who:"陌生人", name:"路人 · 抓拍", variant:"front", v:[0.50,0.50,0.55,0.45,0.50,0.55,0.45,0.50] }
+    };
+    const LIB = ["A1","B1","C1","D1"];       // 人脸库 users 组
+    const PROBES = ["A2","B2","A3","X1"];    // 待识别的抓拍图片
+    const PAIR_POOL = ["A1","A2","A3","B1","B2","C1"];
+
+    function simScore(v1, v2){
+      let s = 0;
+      for(let i=0;i<v1.length;i++){ s += Math.abs(v1[i]-v2[i]); }
+      return Math.round(100*(1 - s/v1.length));
+    }
+
+    // 人脸检测演示场景
+    const SCENES = [
+      { name:"单人正面", faces:[ {variant:"front", attr:"女 · 18-24 岁 · 微笑度 12%"} ],
+        tip:"最理想的情况：光线均匀、正面无遮挡，检测框稳定，属性分析也最可靠。" },
+      { name:"一图多脸", faces:[ {variant:"front", attr:"男 · 15-20 岁 · 中性"}, {variant:"smile", attr:"女 · 15-20 岁 · 高兴"}, {variant:"front", attr:"男 · 40-50 岁 · 中性"} ],
+        tip:"教材指出：只要图片足够清晰，就可以检测出一图多脸的人脸数量与部位，并分别做属性分析。" },
+      { name:"侧脸与遮挡", faces:[ {variant:"side", attr:"男 · 18-24 岁 · 侧脸 35°"}, {variant:"mask", attr:"女 · 18-24 岁 · 口罩遮挡"} ],
+        tip:"人脸检测分析技术已较好地解决了大角度侧脸、遮挡、模糊、表情变化等问题，但难度明显上升，特征点定位精度会下降。" }
+    ];
+
+    // 关键点组（叠加式显示）
+    const KPSETS = [
+      { name:"眼部关键点", color:"#0d9488", closed:true,
+        shapes:[ [[68,105],[78,98],[88,105],[78,111]], [[112,105],[122,98],[132,105],[122,111]] ] },
+      { name:"鼻部关键点", color:"#f97316", closed:false,
+        shapes:[ [[100,110],[100,122],[100,132],[92,138],[108,138]] ] },
+      { name:"嘴部关键点", color:"#a855f7", closed:true,
+        shapes:[ [[84,163],[100,156],[116,163],[100,173]] ] },
+      { name:"脸部轮廓点", color:"#2563eb", closed:true,
+        shapes:[ [[100,42],[145,66],[160,120],[145,172],[100,198],[55,172],[40,120],[55,66]] ] }
+    ];
+    function kpCount(n){
+      let c = 0;
+      for(let i=0;i<n && i<KPSETS.length;i++){ KPSETS[i].shapes.forEach(s=>{ c += s.length; }); }
+      return c;
+    }
+
+    // 应用场景（教材 4.4）
+    const FACE_APPS = [
+      { icon:"🛡️", name:"安防监控", src:"教材", txt:"从摄像头视频流中智能抓帧，再在人脸库中检索比对，用于公共安全等场景。" },
+      { icon:"🪪", name:"身份验证", src:"教材", txt:"在已知用户 ID 的情况下确认是否为本人，即一对一身份验证：企业刷脸考勤、酒店自助入住、金融远程开户。" },
+      { icon:"💄", name:"人脸美化", src:"教材", txt:"基于关键点定位实现磨皮、瘦脸、美妆等效果，是关键点技术最普及的消费级应用。" },
+      { icon:"🖼️", name:"智能相册", src:"教材", txt:"对相册照片自动检测人脸并按人物聚类分组，实现\"按人找照片\"。" },
+      { icon:"🧊", name:"人脸 3D 建模", src:"教材", txt:"由二维图像重建三维人脸模型，用于虚拟形象、影视特效与更鲁棒的识别。" },
+      { icon:"🎪", name:"互动营销", src:"教材", txt:"结合表情、年龄等属性做趣味互动，如商场大屏的换装、变脸小游戏。" },
+      { icon:"🚪", name:"校园门禁与考勤", src:"拓展", txt:"典型的 1:N 识别：先建库注册，再用抓拍图在库内检索，超过阈值即放行并记录。" }
+    ];
+
+    // 活体检测与阈值小判断
+    const LQ = [
+      { t:"拿一张本人的高清照片对着摄像头，就一定过不了人脸识别。", ans:false,
+        why:"错。单纯的人脸比对只看特征相似度，照片翻拍的相似度往往极高，所以必须加上\"在线活体检测\"来判断是不是照片翻拍。" },
+      { t:"把相似度阈值从 80 降到 70，可以让\"本人被拒\"的情况变少。", ans:true,
+        why:"对，但代价是\"把别人认成你\"的风险上升。阈值就是在\"拒真\"和\"认错\"之间做权衡，要结合场景设定。" },
+      { t:"1:N 人脸搜索时，只要返回了匹配度最高的用户，就说明识别成功。", ans:false,
+        why:"错。必须再与事先设定的阈值比较，低于阈值应当判为\"库中无此人\"，否则会把陌生人错认成库里的人。" }
+    ];
+
+    // ===== 简笔画人脸 SVG =====
+    function faceSVG(o){
+      o = Object.assign({ variant:"front", box:false, idx:1, kp:0, max:220, dim:false }, o||{});
+      const side = o.variant === "side";
+      const fx = side ? 12 : 0;
+      const rx = side ? 52 : 62;
+      const smile = o.variant === "smile";
+      let pts = "", mesh = "";
+      for(let i=0;i<Math.min(o.kp, KPSETS.length);i++){
+        const set = KPSETS[i];
+        set.shapes.forEach(shape=>{
+          const p = shape.map(pt=>`${pt[0]+fx},${pt[1]}`).join(" ");
+          mesh += set.closed
+            ? `<polygon points="${p}" fill="none" stroke="${set.color}" stroke-width="1.6" stroke-dasharray="4 3"/>`
+            : `<polyline points="${p}" fill="none" stroke="${set.color}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+          shape.forEach(pt=>{
+            pts += `<circle cx="${pt[0]+fx}" cy="${pt[1]}" r="3.4" fill="${set.color}" stroke="#ffffff" stroke-width="1"/>`;
+          });
+        });
+      }
+      const boxW = side ? 112 : 132;
+      const boxX = side ? 46 : 34;
+      const boxSVG = o.box ? `
+        <rect x="${boxX}" y="40" width="${boxW}" height="164" rx="6" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="7 4"/>
+        <rect x="${boxX}" y="22" width="74" height="17" rx="4" fill="#0d9488"/>
+        <text x="${boxX+6}" y="35" font-size="11" fill="#ffffff" font-family="sans-serif">face ${o.idx}</text>` : "";
+      return `
+      <svg viewBox="0 0 200 240" style="width:100%;max-width:${o.max}px;height:auto;display:block;margin:0 auto;opacity:${o.dim?0.55:1};">
+        <rect x="0" y="0" width="200" height="240" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+        <rect x="88" y="184" width="24" height="28" fill="#fde3c8"/>
+        <ellipse cx="100" cy="120" rx="${rx}" ry="78" fill="#fde3c8" stroke="#e3b899" stroke-width="2"/>
+        <ellipse cx="${100-rx}" cy="124" rx="8" ry="14" fill="#fde3c8" stroke="#e3b899" stroke-width="1.6"/>
+        <ellipse cx="${100+rx}" cy="124" rx="8" ry="14" fill="#fde3c8" stroke="#e3b899" stroke-width="1.6"/>
+        <path d="M ${100-rx} 100 Q 100 26 ${100+rx} 100 Q 100 62 ${100-rx} 100 Z" fill="#3f3f46"/>
+        <path d="M ${68+fx} 92 Q ${78+fx} 85 ${88+fx} 92" stroke="#3f3f46" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M ${112+fx} 92 Q ${122+fx} 85 ${132+fx} 92" stroke="#3f3f46" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="${78+fx}" cy="105" rx="10" ry="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+        <circle cx="${78+fx}" cy="105" r="3.2" fill="#1e293b"/>
+        <ellipse cx="${122+fx}" cy="105" rx="10" ry="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+        <circle cx="${122+fx}" cy="105" r="3.2" fill="#1e293b"/>
+        <path d="M ${100+fx} 112 L ${100+fx} 132 Q ${107+fx} 138 ${97+fx} 137" stroke="#c98f6a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        ${smile
+          ? `<path d="M ${84+fx} 158 Q ${100+fx} 178 ${116+fx} 158 Q ${100+fx} 166 ${84+fx} 158 Z" fill="#e06a6a" stroke="#b91c1c" stroke-width="1.4"/>`
+          : `<path d="M ${84+fx} 163 Q ${100+fx} 172 ${116+fx} 163" stroke="#b91c1c" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+        ${o.variant==="mask" ? `<path d="M ${66+fx} 126 L ${134+fx} 126 L ${124+fx} 188 L ${76+fx} 188 Z" fill="#93c5fd" stroke="#3b82f6" stroke-width="2"/>` : ""}
+        ${mesh}${pts}
+      </svg>`;
+    }
+    function faceCard(id, opts){
+      const f = FACES[id];
+      const o = Object.assign({ max:150 }, opts||{});
+      return `<div style="text-align:center;">
+        ${faceSVG({ variant:f.variant, max:o.max, kp:o.kp||0, box:!!o.box, idx:o.idx||1 })}
+        <div style="margin-top:6px;font-size:13px;font-weight:700;color:#334155;">${f.name}</div>
+        ${f.photo?`<div style="font-size:12px;color:#b91c1c;">（打印照片翻拍）</div>`:''}
+      </div>`;
+    }
+    function bar(score, color){
+      return `<div style="height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden;"><div style="height:100%;width:${score}%;background:${color};"></div></div>`;
+    }
+    function vectorBars(v){
+      return `<div style="display:grid;gap:6px;">${v.map((x,i)=>`
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-size:12px;color:#64748b;width:34px;">f${i+1}</span>
+          <div style="flex:1;">${bar(Math.round(x*100), "#0d9488")}</div>
+          <span style="font-size:12px;color:#334155;width:38px;text-align:right;">${x.toFixed(2)}</span>
+        </div>`).join('')}</div>`;
+    }
+
+    function renderNav(){
+      const nav=document.getElementById('nav');
+      nav.innerHTML = STEPS.map(step=>`
+        <button class="nav-btn ${step.id===currentStep?'active':''}" data-step="${step.id}">
+          <div class="icon">${step.icon}</div>
+          <div class="meta"><div class="step-no">第 ${step.id+1} 步</div><div class="label">${step.label}</div></div>
+          <div class="pill"></div>
+        </button>`).join('');
+      nav.querySelectorAll('.nav-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{ currentStep=Number(btn.dataset.step); updateUI(); });
+      });
+    }
+
+    function renderStep0(){
+      return `
+        <div class="stack">
+          <div class="hero">
+            <div class="hero-inner">
+              <div class="kicker">人工智能实验室 · 人脸识别及其应用</div>
+              <h1>人脸识别</h1>
+              <p>刷脸进校门、刷脸解锁手机——机器是怎么在一瞬间"认出你"的？</p>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>💬 真实场景</h3>
+            <p>清晨你走到校门口，摄像头闪了一下，闸机就打开了；手机抬起来一看就解锁；相册自动把你和同学的照片分成了不同的相簿。</p>
+            <p style="margin-top:8px;"><strong>请你想一想：机器"认人"是在比对什么？它凭什么敢说"就是你"，又凭什么可以说"不是你"？</strong></p>
+            <p style="margin-top:8px; color:#475569;">这一节我们沿着"检测 → 特征提取 → 比对（1:1 / 1:N）→ 应用与隐私"走一遍。</p>
+          </div>
+          ${teacherNote('开场先做一个口头调查：谁用过刷脸解锁、刷脸考勤？再抛出核心问题——"机器比对的到底是什么？"多数学生会答"比照片"，正好引出后面的关键概念：比对的是<strong>特征</strong>，不是像素照片本身。')}
+          <div class="grid-3">
+            <div class="concept c-teal"><div class="big">生物识别</div><div class="small">基于脸部特征信息的身份识别技术</div></div>
+            <div class="concept c-orange"><div class="big">四个环节</div><div class="small">采集检测·预处理·特征提取·匹配识别</div></div>
+            <div class="concept c-purple"><div class="big">1:1 / 1:N</div><div class="small">确认（验证）与辨认（搜索）</div></div>
+          </div>
+          <div class="term-box" style="border-left-color:var(--teal); background:#f0fdfa;">
+            <div class="term-head"><span class="tag" style="background:var(--teal);">教材定义</span><strong style="color:#115e59;">人脸识别</strong></div>
+            <div>人脸识别也称为人像识别或面部识别，是基于人的<strong>脸部特征信息</strong>进行身份识别的一种<strong>生物识别技术</strong>：先借助摄像机等硬件直接采集图像或从视频流中抓取图像，再在图像中<strong>检测和跟踪人脸</strong>，进而根据检测到的人脸对其<strong>身份进行识别</strong>。技术层面可依次分为人脸比对、人脸属性检测和人脸搜索。</div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep1(){
+      const tabs = SCENES.map((s,i)=>{
+        const on = i===sceneIdx;
+        return `<button class="mini-btn ${on?'yes':''}" data-scene="${i}" style="${on?'background:var(--teal);color:#fff;border-color:var(--teal);':''}">${s.name}</button>`;
+      }).join('');
+      const sc = SCENES[sceneIdx];
+      const faces = sc.faces.map((f,i)=>`<div>${faceSVG({ variant:f.variant, box:detectOn, idx:i+1, max:200 })}</div>`).join('');
+      const cols = sc.faces.length;
+      const table = detectOn ? `
+        <div class="card" style="box-shadow:none;">
+          <div style="font-weight:800;margin-bottom:8px;">检测结果：共 ${cols} 张人脸</div>
+          ${sc.faces.map((f,i)=>`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border);padding:8px 0;">
+              <span class="tag" style="background:var(--teal);">face ${i+1}</span>
+              <span style="font-size:13px;color:#475569;">边框(模拟)：x=${34+i*7}, y=40, w=${132-(f.variant==='side'?20:0)}, h=164</span>
+              <span style="font-size:13px;color:#334155;font-weight:700;">属性：${f.attr}</span>
+            </div>`).join('')}
+          <div style="margin-top:10px;font-size:13px;color:#b45309;background:#fef3c7;border:1px solid var(--yellow-border);border-radius:10px;padding:8px 10px;line-height:1.7;">上面的边框坐标与属性均为<strong>本页离线模拟数据</strong>，用于说明"检测能给出什么"，不代表任何真实推断。</div>
+        </div>` : `<div class="scenario" style="background:#f8fafc;border-color:var(--border);color:#475569;">还没有运行检测。点击下面的<strong>运行人脸检测</strong>，看看系统会框出什么、给出哪些属性。</div>`;
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">第一步：人脸检测与属性分析</div>
+            <div class="section-sub">检测要回答的问题是——"图里有几张脸？分别在哪？"</div>
+          </div>
+          ${teacherNote('务必强调检测≠识别：检测只解决"有没有脸、在哪里"，不回答"是谁"。教材说明检测属于整个人脸识别流程的<strong>预处理环节</strong>，即在图像中准确标出人脸的位置和大小；常用的模式特征有直方图特征、颜色特征、模板特征、结构特征以及 Haar-like 特征等。属性（性别、年龄范围、表情）是平台附带能力，课堂上要提醒学生这类推断只是概率估计，不能当作事实标签。')}
+          <div class="judge-row">${tabs}</div>
+          <div class="card">
+            <div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:12px;">${faces}</div>
+            <div class="footer-tools">
+              <button class="mini-btn ${detectOn?'no':'yes'}" data-detect="toggle">${detectOn?'✕ 清除检测框':'▶ 运行人脸检测'}</button>
+            </div>
+            <div style="margin-top:12px;background:#f0fdfa;border:1px solid #99f6e4;color:#115e59;border-radius:12px;padding:10px 12px;line-height:1.7;">👀 观察：${sc.tip}</div>
+          </div>
+          ${table}
+          <div class="scenario">
+            <h3>🧩 想一想</h3>
+            <p>教材提到，检测前后常要做<strong>图像预处理</strong>：光线补偿、灰度变换、直方图均衡化、归一化、几何校正、滤波以及锐化等。为什么"逆光自拍"更容易检测失败？哪一项预处理最能帮上忙？</p>
+          </div>
+        </div>`;
+    }
+
+    function renderStep2(){
+      const done = kpStage>=KPSETS.length;
+      const legend = KPSETS.map((s,i)=>{
+        const on = i < kpStage;
+        return `<span style="display:inline-flex;gap:6px;align-items:center;margin-right:14px;font-size:13px;color:${on?'#334155':'#94a3b8'};">
+          <span style="width:12px;height:12px;border-radius:999px;background:${on?s.color:'#cbd5e1'};display:inline-block;"></span>${s.name}（${s.shapes.reduce((a,b)=>a+b.length,0)} 点）
+        </span>`;
+      }).join('');
+      const vecCard = done ? `
+        <div class="card" style="box-shadow:none;">
+          <div style="font-weight:800;">🧬 由关键点计算出的特征向量（简化为 8 维）</div>
+          <div style="margin:8px 0 12px;color:#475569;line-height:1.8;font-size:14px;">真实系统会把人脸编码成 128 维甚至 512 维的浮点向量，本页为便于观察只用 8 维。<strong>注意：存进人脸库的是这串数，而不是照片本身。</strong></div>
+          ${vectorBars(FACES.A1.v)}
+        </div>` : `<div class="scenario" style="background:#f8fafc;border-color:var(--border);color:#475569;">继续点击<strong>标下一组关键点</strong>，四组标完后就可以生成特征向量了。</div>`;
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">第二步：关键点定位与特征提取</div>
+            <div class="section-sub">已标注 <strong>${kpCount(kpStage)}</strong> / 25 个关键点。点击按钮逐组标注眼、鼻、嘴与轮廓。</div>
+          </div>
+          ${teacherNote('这里是本节的核心概念转换：<strong>从图像到数字</strong>。教材称特征提取为"人脸表征"，方法分为基于知识的表征方法与基于代数特征或统计学习的表征方法；可用特征包括视觉特征、像素统计特征、图像变换系数特征、人脸图像代数特征等。课堂上抓住一句话即可——机器最终比的是一串数字，而不是两张照片叠在一起看。')}
+          <div class="grid-2">
+            <div class="card">
+              ${faceSVG({ variant:"front", kp:kpStage, max:260 })}
+              <div style="margin-top:10px;">${legend}</div>
+              <div class="footer-tools">
+                <button class="mini-btn yes" data-kp="next">✚ 标下一组关键点</button>
+                <button class="mini-btn" data-kp="all">全部标注</button>
+                <button class="mini-btn" data-kp="reset">↺ 清除</button>
+              </div>
+            </div>
+            <div class="stack" style="gap:12px;">
+              <div class="term-box" style="border-left-color:#f97316; background:#fff7ed;">
+                <div class="term-head"><span class="tag" style="background:#f97316;">教材</span><strong style="color:#9a3412;">人脸检测与属性分析能给出什么</strong></div>
+                <div>可检测一图多脸图片上的人脸<strong>数量与部位</strong>并标记出边框；只要图片足够清晰，就可对图中每张人脸分别进行分析，获得<strong>眼、口、鼻的轮廓等多个关键点定位</strong>，从而得出性别、年龄范围、表情等多种人脸属性。</div>
+              </div>
+              ${vecCard}
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:10px;">🔁 人脸识别系统的四个组成部分（教材）</div>
+            <div class="timeline">
+              <div class="dot"><strong style="color:#0f766e;">① 人脸图像采集及检测</strong>　<span style="color:#334155;">照相机/摄像机采集静态或动态图像，自动检测搜索并拍摄人脸，准确标出人脸的位置和大小。</span></div>
+              <div class="dot"><strong style="color:#0f766e;">② 人脸图像预处理</strong>　<span style="color:#334155;">灰度校正、噪声过滤、光线补偿、直方图均衡化、归一化、几何校正、滤波与锐化，最终服务于特征提取。</span></div>
+              <div class="dot"><strong style="color:#0f766e;">③ 人脸图像特征提取</strong>　<span style="color:#334155;">也称人脸表征，对人脸进行特征建模，把脸变成一组可计算的特征数据。</span></div>
+              <div class="dot"><strong style="color:#0f766e;">④ 人脸图像匹配与识别</strong>　<span style="color:#334155;">与数据库中的特征模板搜索匹配，设定阈值，相似度超过阈值则输出结果。</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep3(){
+      const L = FACES[pairL], R = FACES[pairR];
+      const score = simScore(L.v, R.v);
+      const same = score >= thresh;
+      const truth = L.who === R.who;
+      const correct = same === truth;
+      const pickBtns = (side, cur) => PAIR_POOL.map(id=>{
+        const on = id===cur;
+        return `<button class="mini-btn ${on?'yes':''}" data-pick="${side}" data-id="${id}" style="${on?'background:var(--teal);color:#fff;border-color:var(--teal);':''}">${FACES[id].name}</button>`;
+      }).join('');
+      const thBtns = [70,80,90].map(t=>`<button class="mini-btn ${t===thresh?'yes':''}" data-th="${t}" style="${t===thresh?'background:#f97316;color:#fff;border-color:#f97316;':''}">阈值 ${t}</button>`).join('');
+      const verdict = `<div class="reveal ${same?'ok':'no'}" style="font-size:14px;">
+          <strong>相似度 ${score} 分　${same?'≥':'&lt;'} 阈值 ${thresh} → 判定为「${same?'同一人':'不同人'}」</strong><br>
+          实际情况：这两张${truth?'确实是同一人':'不是同一人'}，所以本次判断<strong>${correct?'正确 ✔':'错误 ✘'}</strong>。${L.photo||R.photo?'　⚠️ 其中一张是照片翻拍：相似度很高却应当被拒绝，这正是<strong>在线活体检测</strong>要解决的问题。':''}
+        </div>`;
+      let searchBox = `<div class="scenario" style="background:#f8fafc;border-color:var(--border);color:#475569;">选择一张抓拍图片，点击<strong>在人脸库中搜索</strong>，看系统如何在 4 个注册用户里找人。</div>`;
+      if(searchDone){
+        const probe = FACES[probeId];
+        const list = LIB.map(id=>({ id:id, who:FACES[id].who, s:simScore(probe.v, FACES[id].v) })).sort((a,b)=>b.s-a.s);
+        const rows = list.map((m,i)=>`<div style="margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:#334155;">
+              <span><strong>${i+1}. 用户 ${m.who}</strong>（${m.id}）</span><span>${m.s} 分</span>
+            </div>
+            ${bar(m.s, m.s>=thresh ? '#0d9488' : '#cbd5e1')}
+          </div>`).join('');
+        const best = list[0];
+        const hit = best.s >= thresh;
+        const rightAnswer = probe.who === best.who;
+        searchBox = `<div class="card" style="box-shadow:none;">
+            <div style="font-weight:800;">🔎 1:N 搜索结果（人脸库 users 组：甲/乙/丙/丁）</div>
+            <div style="font-size:13px;color:#64748b;margin-top:4px;">待识别图片：${probe.name}　·　当前阈值：${thresh}</div>
+            ${rows}
+            <div class="reveal ${hit?(rightAnswer?'ok':'no'):'ok'}" style="font-size:14px;margin-top:12px;">
+              ${hit
+                ? `<strong>最高匹配为用户 ${best.who}，${best.s} 分 ≥ 阈值 ${thresh} → 识别为「${best.who}」。</strong>${rightAnswer?'　这次是对的 ✔':'　但真实身份是"'+probe.who+'"，属于<strong>误识</strong> ✘'}`
+                : `<strong>最高匹配仅 ${best.s} 分 &lt; 阈值 ${thresh} → 判定为「库中无此人」，拒绝识别。</strong>　${probe.who==='陌生人'?'这正是我们期望的结果 ✔':'但此人其实在库中，属于<strong>拒真</strong> ✘'}`}
+            </div>
+          </div>`;
+      }
+      const probeBtns = PROBES.map(id=>{
+        const on = id===probeId;
+        return `<button class="mini-btn ${on?'yes':''}" data-probe="${id}" style="${on?'background:var(--teal);color:#fff;border-color:var(--teal);':''}">${FACES[id].name}</button>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">第三步：比对与验证（1:1 与 1:N）</div>
+            <div class="section-sub">同样是"比一比"，1:1 回答"是不是你"，1:N 回答"你是谁"。</div>
+          </div>
+          ${teacherNote('这一步的关键词是<strong>阈值</strong>。教材写明：设定一个阈值，当相似度超过阈值时输出匹配结果；过程分为<strong>确认</strong>（一对一比对）与<strong>辨认</strong>（一对多比对）。<strong>本页的相似度是用 8 维向量的平均差异离线算出来的简化模拟，真实系统需要调用人工智能开放平台的人脸比对/人脸搜索 API（如把两张图转 base64 上传，平台返回 score），本页不联网、不调用任何接口。</strong>请引导学生把阈值调到 70 再搜索"路人"，亲眼看到误识发生。')}
+          <div class="term-box" style="border-left-color:#2563eb; background:#eff6ff;">
+            <div class="term-head"><span class="tag" style="background:#2563eb;">教材定义</span><strong style="color:#1d4ed8;">人脸比对</strong></div>
+            <div>人脸比对是通过提取人脸的特征信息，计算两张人脸的<strong>相似度</strong>，给出相似度评分，从而实现对其是否为同一人的判断。在已知用户 ID 的情况下帮助确认是否为用户本人的比对操作，即<strong>一对一身份验证</strong>，已应用于企业刷脸考勤、酒店自助入住、金融远程开户等场景。</div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:8px;">⚖️ 1:1 验证：任选两张脸比一比</div>
+            <div class="grid-2">
+              <div>${faceCard(pairL, { max:150 })}<div class="judge-row">${pickBtns('L', pairL)}</div></div>
+              <div>${faceCard(pairR, { max:150 })}<div class="judge-row">${pickBtns('R', pairR)}</div></div>
+            </div>
+            <div style="margin-top:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:#334155;"><strong>相似度评分</strong><span>${score} / 100</span></div>
+              ${bar(score, same ? '#0d9488' : '#f97316')}
+            </div>
+            <div class="judge-row">${thBtns}</div>
+            ${verdict}
+          </div>
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:8px;">🔎 1:N 识别：在人脸库中搜索</div>
+            <div style="color:#475569;line-height:1.8;font-size:14px;">教材说明：人脸库维护就是把已知人员的<strong>信息、头像图片以及从头像图片中提取的特征</strong>保存到数据库中并分组管理；识别时从待识别图片提取特征，与数据库记录检索比对，<strong>按照事先设好的阈值筛选出匹配度最高的人员信息</strong>。</div>
+            <div class="judge-row">${probeBtns}</div>
+            <div class="footer-tools">
+              <button class="mini-btn yes" data-search="go">▶ 在人脸库中搜索</button>
+              <button class="mini-btn" data-search="clear">↺ 清空结果</button>
+            </div>
+            <div style="margin-top:12px;">${searchBox}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep4(){
+      const cards = FACE_APPS.map((a,i)=>{
+        const open = faceAppDone.has(i);
+        const tagColor = a.src==='教材' ? 'var(--teal)' : '#a855f7';
+        return `<div class="quiz-card" data-fapp="${i}" style="cursor:pointer;">
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div style="font-size:22px;">${a.icon}</div>
+            <div style="font-weight:800;flex:1;">${a.name}</div>
+            <span class="tag" style="background:${tagColor};">${a.src}</span>
+          </div>
+          ${open ? `<div style="margin-top:8px;color:#475569;line-height:1.7;">${a.txt}</div>` : `<div style="margin-top:8px;color:#94a3b8;font-size:13px;">点击展开 ▾</div>`}
+        </div>`;
+      }).join('');
+      const quizzes = LQ.map((q,i)=>{
+        const pick = lqPick[i];
+        const rev = (pick===undefined) ? '' : `<div class="reveal ${pick===q.ans?'ok':'no'}"><strong>${pick===q.ans?'✔ 判断正确':'✘ 判断有误'}</strong>　${q.why}</div>`;
+        return `<div class="quiz-card">
+          <div style="font-size:14px;font-weight:700;line-height:1.7;">${i+1}. ${q.t}</div>
+          <div class="judge-row">
+            <button class="mini-btn yes" data-lq="${i}" data-val="1">✔ 正确</button>
+            <button class="mini-btn no" data-lq="${i}" data-val="0">✘ 错误</button>
+          </div>${rev}
+        </div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">应用场景与隐私风险</div>
+            <div class="section-sub">技术很方便，但脸是"改不掉的密码"。</div>
+          </div>
+          ${teacherNote('这一步价值观教育比技术更重要。核心一句话：密码泄露可以改，人脸泄露改不了。教材已明确列出"在线活体检测（判断人脸真实性、是否为照片翻拍）"这一环节，正好作为讨论抓手。讨论时守住底线：只讨论技术风险与个人防护，不点评具体机构。')}
+          <div class="grid-2">${cards}</div>
+          <div class="term-box" style="border-left-color:#dc2626; background:#fef2f2;">
+            <div class="term-head"><span class="tag" style="background:#dc2626;">教材 + 拓展</span><strong style="color:#b91c1c;">人脸识别涉及的技术环节与风险点</strong></div>
+            <div>教材列出的环节包括：人脸检测、分析、比对、<strong>在线活体检测</strong>（判断人脸真实性、是否为照片翻拍）、人脸库管理、身份验证等。由此引出三类风险：</div>
+            <div style="margin-top:10px;">① <strong>假体攻击</strong>：照片、视频、面具试图冒充本人 → 靠活体检测防御。</div>
+            <div style="margin-top:6px;">② <strong>阈值失当</strong>：阈值太低→把别人认成你；太高→本人反复被拒。</div>
+            <div style="margin-top:6px;">③ <strong>数据风险</strong>：人脸库里存着大量特征与照片，一旦泄露无法"重置人脸"，因此必须最小化采集、加密存储、限定用途。</div>
+          </div>
+          <div>
+            <div class="section-sub" style="margin-bottom:8px;">判断题：检验你是否真的理解活体检测与阈值</div>
+            <div class="stack">${quizzes}</div>
+          </div>
+          <div class="scenario">
+            <h3>🗣️ 课堂讨论（已展开 ${faceAppDone.size} / ${FACE_APPS.length} 个应用）</h3>
+            <p>学校要上"刷脸借书"系统，请你以技术顾问的身份回答三个问题：<strong>①</strong> 采集哪些数据就够用了？<strong>②</strong> 阈值定多少合适，认错人和认不出人哪个后果更严重？<strong>③</strong> 学生毕业后，人脸数据应该怎么处理？</p>
+          </div>
+        </div>`;
+    }
+
+    function renderStep5(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">通识要点</div>
+            <div class="section-sub">把"人脸识别"收成三句话。</div>
+          </div>
+          ${teacherNote('回扣开场提问："机器比对的是什么？"答案是特征向量而非照片。收尾时把三个关键词写在黑板上：<strong>检测 / 特征 / 阈值</strong>，再补一句价值观提醒——方便与安全需要权衡，脸是无法重置的凭证。')}
+          <div class="stack">
+            <div class="summary-item" style="border-left-color:#14b8a6; background:#f0fdfa;">
+              <div class="summary-num" style="background:#14b8a6;">①</div>
+              <div><strong>人脸识别 = 基于脸部特征信息的生物识别技术</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">系统由四部分组成：人脸图像采集及检测 → 图像预处理 → 特征提取（人脸表征）→ 匹配与识别。检测只回答"有几张脸、在哪里"，识别才回答"是谁"。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#f97316; background:#fff7ed;">
+              <div class="summary-num" style="background:#f97316;">②</div>
+              <div><strong>比对的是特征，判断靠阈值：1:1 确认，1:N 辨认</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">人脸比对计算两张脸的相似度评分；一对一是确认（身份验证，如刷脸考勤、自助入住、远程开户），一对多是辨认（在人脸库中搜索）。相似度超过事先设定的阈值才输出结果，阈值高低决定"拒真"与"误识"的平衡。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#a855f7; background:#faf5ff;">
+              <div class="summary-num" style="background:#a855f7;">③</div>
+              <div><strong>好用之外，更要守住安全与隐私底线</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">在线活体检测用于识破照片翻拍等假体攻击；人脸库中保存的信息、照片与特征必须最小化采集、加密存储、限定用途。密码可以重置，人脸不能——这是使用这项技术时最应记住的一句话。</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 延伸思考</div>
+            <div class="q"><strong style="color:#34d399;">Q1</strong><span>刷脸支付把阈值设得很高，会带来什么体验问题？设得很低，又会带来什么安全问题？你会怎么折中？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q2</strong><span>双胞胎、化妆、戴口罩、十年前的老照片——这四种情况分别会影响哪个环节（检测 / 特征提取 / 比对）？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q3</strong><span>如果一个 App 只是让你换个发型特效，却要上传并长期保存你的人脸照片，你会怎么做？请说出两条判断依据。</span></div>
+          </div>
+          <div class="congrats">
+            <div style="font-size:30px;">🎉</div>
+            <div style="font-weight:900;color:#064e3b;margin-top:4px;">恭喜完成本节课！</div>
+            <div style="margin-top:6px;color:#0f766e;">你已理解：人脸检测、关键点与特征提取、1:1 与 1:N 比对、阈值与活体检测、隐私风险</div>
+            <div class="footer-tools"><button class="btn" id="restartBtn">重新学习</button><button class="btn" id="goMatchBtn">回到比对演示</button></div>
+          </div>
+        </div>`;
+    }
+
+    function renderPages(){
+      document.getElementById('page-0').innerHTML = renderStep0();
+      document.getElementById('page-1').innerHTML = renderStep1();
+      document.getElementById('page-2').innerHTML = renderStep2();
+      document.getElementById('page-3').innerHTML = renderStep3();
+      document.getElementById('page-4').innerHTML = renderStep4();
+      document.getElementById('page-5').innerHTML = renderStep5();
+
+      document.querySelectorAll('[data-scene]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ sceneIdx=Number(btn.dataset.scene); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-detect]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ detectOn = !detectOn; renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-kp]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const act = btn.dataset.kp;
+          if(act==='next') kpStage = Math.min(KPSETS.length, kpStage+1);
+          else if(act==='all') kpStage = KPSETS.length;
+          else kpStage = 0;
+          renderPages(); syncStepVisibility();
+        });
+      });
+      document.querySelectorAll('[data-pick]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          if(btn.dataset.pick==='L') pairL = btn.dataset.id; else pairR = btn.dataset.id;
+          renderPages(); syncStepVisibility();
+        });
+      });
+      document.querySelectorAll('[data-th]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ thresh=Number(btn.dataset.th); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-probe]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ probeId=btn.dataset.probe; searchDone=false; renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-search]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ searchDone = btn.dataset.search==='go'; renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-fapp]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ faceAppDone.add(Number(btn.dataset.fapp)); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-lq]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ lqPick[Number(btn.dataset.lq)] = btn.dataset.val==='1'; renderPages(); syncStepVisibility(); });
+      });
+      const restartBtn = document.getElementById('restartBtn');
+      if(restartBtn) restartBtn.addEventListener('click',()=>{ currentStep=0; updateUI(); });
+      const goMatchBtn = document.getElementById('goMatchBtn');
+      if(goMatchBtn) goMatchBtn.addEventListener('click',()=>{ currentStep=3; updateUI(); });
+    }
+
+    function syncStepVisibility(){
+      document.querySelectorAll('.page').forEach((page,i)=> page.classList.toggle('active', i===currentStep));
+    }
+    function updateUI(){
+      renderNav(); renderPages(); syncStepVisibility();
+      const step = STEPS[currentStep];
+      document.getElementById('topIcon').textContent = step.icon;
+      document.getElementById('topMeta1').textContent = `第 ${currentStep+1} 步 / 共 ${STEPS.length} 步`;
+      document.getElementById('topMeta2').textContent = step.title;
+      document.getElementById('progressInner').style.width = `${((currentStep+1)/STEPS.length)*100}%`;
+      document.getElementById('progressVal').textContent = `${currentStep+1} / ${STEPS.length}`;
+      document.getElementById('prevBtn').disabled = currentStep===0;
+      document.getElementById('nextBtn').disabled = currentStep===STEPS.length-1;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    document.getElementById('prevBtn').addEventListener('click',()=>{ if(currentStep>0){ currentStep-=1; updateUI(); } });
+    document.getElementById('nextBtn').addEventListener('click',()=>{ if(currentStep<STEPS.length-1){ currentStep+=1; updateUI(); } });
+    updateUI();
+  </script>
+</body>
+</html>

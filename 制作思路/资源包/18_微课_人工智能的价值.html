@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI实验室-人工智能的价值-离线版</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --nav1: #0f3d2e; --nav2: #064e3b;
+      --orange: #f59e0b; --green: #16a34a; --red: #dc2626; --purple: #9333ea; --teal: #0d9488;
+      --yellow-bg: #fef3c7; --yellow-border: #fcd34d;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: linear-gradient(180deg, var(--nav1), var(--nav2)); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .logo { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .logo .small { font-size: 12px; letter-spacing: .18em; color: #6ee7b7; font-weight: 700; }
+    .logo .title { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .logo .sub { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.55; }
+    .nav { padding: 14px; display: grid; gap: 8px; }
+    .nav-btn { border: 0; background: transparent; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px; border-radius: 14px; cursor: pointer; transition: .2s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.95); }
+    .nav-btn.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .nav-btn .icon { width: 28px; text-align: center; font-size: 20px; }
+    .nav-btn .meta { flex: 1; }
+    .nav-btn .step-no { font-size: 11px; opacity: .7; }
+    .nav-btn .label { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .nav-btn .pill { width: 5px; height: 24px; border-radius: 999px; background: #34d399; display: none; }
+    .nav-btn.active .pill { display: block; }
+    .progress-wrap { margin-top: auto; padding: 18px 20px 22px; border-top: 1px solid rgba(255,255,255,.12); }
+    .progress-wrap .txt { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #34d399; width: 0; transition: .35s ease; }
+    .progress-val { text-align: right; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar .step-icon { font-size: 28px; }
+    .topbar .meta1 { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .topbar .meta2 { font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: #475569; padding: 9px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #0f766e; }
+    .content { padding: 24px; overflow: auto; flex: 1; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    h1, h2, h3, p { margin: 0; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .section-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 14px; }
+    .teacher-note { background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: #854d0e; border-radius: 16px; padding: 14px 16px; line-height: 1.8; position: relative; box-shadow: 0 8px 20px rgba(217, 119, 6, .08); }
+    .teacher-note::before { content: "逐字稿·教师提示"; display: inline-block; font-size: 12px; font-weight: 800; color: white; background: #f59e0b; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .hero { min-height: 220px; border-radius: 22px; overflow: hidden; position: relative; display: flex; align-items: end; background: linear-gradient(135deg, rgba(13,148,136,.30), rgba(15,23,42,.6)), radial-gradient(circle at 20% 20%, rgba(52,211,153,.45), transparent 30%), radial-gradient(circle at 85% 20%, rgba(56,189,248,.32), transparent 28%), linear-gradient(135deg, #0f3d2e, #0f172a); }
+    .hero-inner { position: relative; z-index: 1; padding: 24px; color: white; }
+    .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: .18em; color: #6ee7b7; }
+    .hero h1 { margin-top: 6px; font-size: 34px; font-weight: 900; }
+    .hero p { margin-top: 8px; color: rgba(255,255,255,.82); }
+    .scenario { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px; line-height: 1.8; }
+    .scenario h3 { font-size: 18px; color: #1e3a8a; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .concept { border-radius: 16px; padding: 16px; border: 1px solid; text-align: center; }
+    .concept .big { font-size: 24px; font-weight: 900; }
+    .concept .small { font-size: 13px; margin-top: 6px; opacity: .82; }
+    .c-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .c-orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .c-purple { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .c-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .c-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+    .c-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .term-box { border-radius: 18px; padding: 18px; border-left: 5px solid; line-height: 1.8; background: #fff; }
+    .term-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { color: white; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .dark-box { background: #0f172a; color: white; border-radius: 18px; padding: 18px; }
+    .dark-box .q { display: flex; gap: 10px; margin-top: 10px; color: #cbd5e1; line-height: 1.7; }
+    .congrats { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 16px; padding: 18px; text-align: center; }
+    .footer-tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+    .judge-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; color: #475569; }
+    .mini-btn.yes { border-color: #34d399; color: #047857; }
+    .mini-btn.no { border-color: #fca5a5; color: #b91c1c; }
+    .reveal { font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-top: 8px; line-height: 1.7; }
+    .reveal.ok { background: #dcfce7; color: #166534; }
+    .reveal.no { background: #fee2e2; color: #991b1b; }
+    .summary-item { border-left: 4px solid; border-radius: 0 16px 16px 0; padding: 16px; display: flex; gap: 12px; align-items: flex-start; background:#fff; }
+    .summary-num { width: 34px; height: 34px; border-radius: 999px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    .stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap:12px; }
+    .stat { background:#f0fdfa; border:1px solid #99f6e4; border-radius:16px; padding:16px; text-align:center; }
+    .stat .big { font-size:26px; font-weight:900; color:#0f766e; }
+    .stat .small { font-size:13px; margin-top:4px; color:#475569; }
+    @media (max-width: 900px) { .app { display: block; } .sidebar { width: 100%; } .main { min-height: 0; } .topbar { padding: 12px 14px; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions .btn { flex: 1; } .content { padding: 14px; } .grid-3, .grid-2, .stat-row { grid-template-columns: 1fr; } .nav { grid-template-columns: repeat(2, 1fr); } .nav-btn { min-height: 72px; } }
+    @media (max-width: 560px) { .nav { grid-template-columns: 1fr; } .hero h1 { font-size: 28px; } .section-title { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="small">AI 实验室</div>
+        <div class="title">人工智能的价值</div>
+        <div class="sub">离线教学版网页<br>双击即可打开使用</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="progress-wrap">
+        <div class="txt">学习进度</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
+        <div class="progress-val" id="progressVal">1 / 6</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="step-icon" id="topIcon">🌟</div>
+          <div>
+            <div class="meta1" id="topMeta1">第 1 步 / 共 6 步</div>
+            <div class="meta2" id="topMeta2">问题引入</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn">← 上一步</button>
+          <button class="btn primary" id="nextBtn">下一步 →</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="container">
+          <section class="page active" id="page-0"></section>
+          <section class="page" id="page-1"></section>
+          <section class="page" id="page-2"></section>
+          <section class="page" id="page-3"></section>
+          <section class="page" id="page-4"></section>
+          <section class="page" id="page-5"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id:0, label:"引入", icon:"🌟", title:"问题引入" },
+      { id:1, label:"价值总览", icon:"📊", title:"价值总览" },
+      { id:2, label:"医疗与交通", icon:"🏥", title:"医疗与交通" },
+      { id:3, label:"教育与家居", icon:"🎓", title:"教育与家居" },
+      { id:4, label:"制造与农业", icon:"🏭", title:"制造与农业" },
+      { id:5, label:"总结", icon:"✅", title:"通识要点" }
+    ];
+    let currentStep = 0;
+    let valueOpen = new Set();
+    let vquizDone = new Set();
+
+    function teacherNote(text){ return `<div class="teacher-note">${text}</div>`; }
+
+    // 价值总览数据（教材 P132 白皮书）
+    const STATS = [
+      { big:"370亿$", small:"2017 全球 AI 核心产业规模" },
+      { big:"56亿$", small:"2017 我国 AI 核心产业规模" },
+      { big:"1300亿$", small:"预计 2020 全球规模（年增约 60%）" }
+    ];
+
+    // 价值自评小测验
+    const VQUIZ = [
+      { t:"人工智能为医疗带来的价值，主要体现在？", opt:["辅助诊断、手术机器人","让医生全部下岗","取代医院建筑"], ans:0, why:"AI 可辅助诊断（如 Watson）、用手术机器人提升精度，是“辅助”而非“取代”人。" },
+      { t:"以色列“农业+AI”被称为新型农业，关键在于？", opt:["大量进口粮食","精准滴灌等智能技术","取消农民"], ans:1, why:"教材案例：以色列用 AI 精准滴灌在贫瘠土地创造农业出口奇迹，成为“欧洲厨房”。" }
+    ];
+
+    // 场景→价值 卡片（按领域）
+    const MED = [
+      { t:"🏥 你走进手术室", d:"达·芬奇手术系统：机械臂比人更灵活、带摄像机进入体内，创口小，全球已装配 3000 多台、完成 300 万例手术——价值：提升手术精度、解放医生体力。" },
+      { t:"🩺 你拿着一张医学影像", d:"IBM Watson 能理解自然语言、分析数据与影像，辅助诊断肿瘤；还有中学生用 760 万乳腺癌样本做机器学习，位置预测准确率 96%，超过专科医生——价值：辅助决策、弥补人力不足。" }
+    ];
+    const TRANS = [
+      { t:"🚗 你被堵在早高峰", d:"无人驾驶、智能汽车、交通规划可优化路线、缓解拥堵、改善驾驶体验——价值：提升交通效率与安全。" },
+      { t:"🚓 城市安防与反恐", d:"人脸识别用于安防监控，无人机、预测警务用于维护公共治安——价值：保障公共安全。" }
+    ];
+    const EDU = [
+      { t:"🎓 你在线上学英语", d:"K-12 线上教育、教育机器人、智能辅导系统 ITS 充当互动导师——价值：个性化学习、均衡教育资源。" },
+      { t:"💰 你用 App 理财", d:"智能身份识别解决金融安全，智能高频交易提升决策效率，智能投顾帮机构开拓用户——价值：金融领域提效与风控。" }
+    ];
+    const HOME = [
+      { t:"🔊 你喊“小爱同学”开灯", d:"智能音箱（小度 / 小米 / Echo）用语音控制灯、空调、窗帘等家居产品——价值：让生活更便捷、适老适幼。" }
+    ];
+    const MANU = [
+      { t:"🏭 工厂里的质检线", d:"工业机器人、智能质检替代重复高强度劳动，提升良品率——价值：解放人力、提升制造质量与效率。" }
+    ];
+    const AGR = [
+      { t:"🌾 贫瘠土地上的农田", d:"以色列用 AI 精准滴灌，在水资源匮乏的土地上成为“欧洲厨房”，农业出口占 40%——价值：用技术突破资源限制、保障粮食。" }
+    ];
+
+    function sceneCards(list, prefix){
+      return list.map((c,i)=>{
+        const open = valueOpen.has(prefix+i);
+        return `<div class="quiz-card" data-value="${prefix}${i}" style="cursor:pointer;">
+          <div style="font-weight:800;color:#115e59;">${c.t}</div>
+          ${open ? `<div style="margin-top:8px;color:#475569;line-height:1.7;">${c.d}</div>` : `<div style="margin-top:8px;color:#94a3b8;font-size:13px;">点击展开：AI 带来的价值 ▾</div>`}
+        </div>`;
+      }).join('');
+    }
+
+    function renderNav(){
+      const nav=document.getElementById('nav');
+      nav.innerHTML = STEPS.map(step=>`
+        <button class="nav-btn ${step.id===currentStep?'active':''}" data-step="${step.id}">
+          <div class="icon">${step.icon}</div>
+          <div class="meta"><div class="step-no">第 ${step.id+1} 步</div><div class="label">${step.label}</div></div>
+          <div class="pill"></div>
+        </button>`).join('');
+      nav.querySelectorAll('.nav-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{ currentStep=Number(btn.dataset.step); updateUI(); });
+      });
+    }
+
+    function renderStep0(){
+      return `
+        <div class="stack">
+          <div class="hero">
+            <div class="hero-inner">
+              <div class="kicker">人工智能实验室 · 价值与威胁</div>
+              <h1>人工智能的巨大价值</h1>
+              <p>它不只是会下棋的"网红"——医疗、交通、教育、家居、工厂、农田，都有它的身影。</p>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>💬 真实场景</h3>
+            <p>一位以色列农民在干旱土地上种出大量蔬菜；一位中学生用 760 万份病例让计算机预测乳腺癌位置，准确率超过老医生；一台机械臂在病人体内完成精巧手术。</p>
+            <p style="margin-top:8px;"><strong>请你想一想：这些"价值"从哪来？是 AI 取代了人，还是帮了人？</strong></p>
+            <p style="margin-top:8px; color:#475569;">我们从"价值总览"出发，分医疗交通、教育家居、制造农业四路，看看 AI 到底创造了什么。</p>
+          </div>
+          ${teacherNote('用"取代还是帮衬"的矛盾开场，引导学生辩证看价值。先建立基调：AI 的价值多为"辅助 + 放大"，而非简单替代。')}
+          <div class="grid-3">
+            <div class="concept c-teal"><div class="big">提升效率</div><div class="small">更快更准</div></div>
+            <div class="concept c-orange"><div class="big">解放人力</div><div class="small">替代重复劳动</div></div>
+            <div class="concept c-purple"><div class="big">辅助决策</div><div class="small">数据驱动</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep1(){
+      const stats = STATS.map(s=>`<div class="stat"><div class="big">${s.big}</div><div class="small">${s.small}</div></div>`).join('');
+      const quizzes = VQUIZ.map((q,i)=>{
+        const revealed = vquizDone.has(i);
+        const btns = q.opt.map((o,j)=>`<button class="mini-btn" data-vquiz="${i}" data-vans="${j}">${o}</button>`).join('');
+        const rev = revealed ? `<div class="reveal ok"><strong>答案：${q.opt[q.ans]}</strong>　${q.why}</div>` : '';
+        return `<div class="quiz-card"><div style="font-size:14px;font-weight:700;line-height:1.7;">${i+1}. ${q.t}</div><div class="judge-row">${btns}</div>${rev}</div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">价值总览</div>
+            <div class="section-sub">先看一组数字，再做个"价值自评"小测验。</div>
+          </div>
+          ${teacherNote('用《新一代人工智能发展白皮书》的数字给学生量级感：AI 不是空概念，已是千亿级产业。强调"价值"来自技术突破 + 场景落地。')}
+          <div class="stat-row">${stats}</div>
+          <div class="term-box" style="border-left-color:#0d9488; background:#f0fdfa;">
+            <div class="term-head"><span class="tag" style="background:#0d9488;">教材原话</span></div>
+            <div>2017 年全球人工智能核心产业规模已超过 370 亿美元，我国约 56 亿美元；预计带动 2020 年全球超过 1300 亿美元，年均增速约 60%。价值随数据与场景增加呈<strong>指数式增长</strong>。</div>
+          </div>
+          <div>
+            <div class="section-sub" style="margin-bottom:8px;">📝 价值自评（点击选项看答案）</div>
+            <div class="stack">${quizzes}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep2(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">医疗与交通</div>
+            <div class="section-sub">点击每个场景，看看 AI 创造了什么具体价值。</div>
+          </div>
+          ${teacherNote('医疗是 AI 价值最直观的领域：它弥补了人"看不过来、手不够稳、易疲劳"的短板。交通则解决拥堵与安全。始终强调"辅助"而非"替代"。')}
+          <div class="grid-2">${sceneCards(MED,'med')}</div>
+          <div class="scenario"><h3>💡 想一想</h3><p>为什么计算机诊断会随着"病例数据"增多而越来越准，而人不会？——这正体现了 AI 价值的核心：<strong>从数据中持续学习</strong>。</p></div>
+          <div class="grid-2">${sceneCards(TRANS,'trans')}</div>
+        </div>`;
+    }
+
+    function renderStep3(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">教育与家居</div>
+            <div class="section-sub">点击每个场景，看看 AI 怎样走进学习与家庭。</div>
+          </div>
+          ${teacherNote('教育是"千人千面"的难事，AI 的个性化辅导是亮点；家居则是"语音入口 + 控制"，呼应上一节语音识别。把前后知识串起来。')}
+          <div class="grid-2">${sceneCards(EDU,'edu')}</div>
+          <div class="grid-2">${sceneCards(HOME,'home')}</div>
+          <div class="scenario"><h3>🧩 串一串</h3><p>你喊"小爱同学开灯"，背后正是上节课学的<strong>语音识别 + 语音合成</strong>。AI 的价值，往往藏在多个技术的组合里。</p></div>
+        </div>`;
+    }
+
+    function renderStep4(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">制造与农业</div>
+            <div class="section-sub">点击每个场景，看看 AI 怎样改变工厂与农田。</div>
+          </div>
+          ${teacherNote('制造与农业常被学生忽视，却是 AI 价值"接地气"的代表：工厂提效提质，农业突破资源限制。以色列案例最能说明"技术创造增量价值"。')}
+          <div class="grid-2">${sceneCards(MANU,'manu')}</div>
+          <div class="grid-2">${sceneCards(AGR,'agr')}</div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">🌍 一句话总结</div>
+            <div style="margin-top:8px;line-height:1.8;color:#e2e8f0;">医疗、交通、教育、家居、制造、农业——AI 的价值主线是<strong style="color:#34d399;">提升效率、解放人力、辅助决策</strong>，并随数据与场景增加呈指数式增长。</div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep5(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">通识要点</div>
+            <div class="section-sub">把"人工智能的价值"归纳成三句话。</div>
+          </div>
+          ${teacherNote('总结时回扣引入的"取代还是帮衬"：主流价值是辅助与放大，而非简单替代。同时埋下伏笔——下节课看"潜在威胁"，学会辩证两面看。')}
+          <div class="stack">
+            <div class="summary-item" style="border-left-color:#0d9488; background:#f0fdfa;">
+              <div class="summary-num" style="background:#0d9488;">①</div>
+              <div><strong>价值遍布六大领域</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">医疗（辅助诊断 / 手术机器人）、交通（无人驾驶 / 调度）、教育（个性化）、家居（智能家电）、制造（质检 / 机器人）、农业（精准农业）。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#f97316; background:#fff7ed;">
+              <div class="summary-num" style="background:#f97316;">②</div>
+              <div><strong>价值来自"数据 + 算法 + 场景"</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">Watson、760 万样本的中学生、以色列精准滴灌都说明：AI 会从数据中持续学习，价值随数据 / 场景增加呈指数增长。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#a855f7; background:#faf5ff;">
+              <div class="summary-num" style="background:#a855f7;">③</div>
+              <div><strong>主流是"辅助与放大"，不是简单替代</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">AI 提升效率、解放人力、辅助决策——它放大人的能力，也带来新挑战（下节课）。会善用 AI 的人，才真正拥有它的价值。</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 延伸思考</div>
+            <div class="q"><strong style="color:#34d399;">Q1</strong><span>你身边还有哪些"AI 价值"未被本课提到？举一个并说清它提升的是什么。</span></div>
+            <div class="q"><strong style="color:#34d399;">Q2</strong><span>如果 AI 让某行业大量岗位消失，社会该怎么接住这些被"解放"的人力？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q3</strong><span>价值越大，风险可能也越大——下节课"潜在威胁"，你最想先弄清哪一个？</span></div>
+          </div>
+          <div class="congrats">
+            <div style="font-size:30px;">🎉</div>
+            <div style="font-weight:900;color:#064e3b;margin-top:4px;">恭喜完成本节课！</div>
+            <div style="margin-top:6px;color:#0f766e;">你已理解：AI 在六大领域的价值，以及价值来自数据、算法与场景</div>
+            <div class="footer-tools"><button class="btn" id="restartBtn">重新学习</button><button class="btn" id="backBtn">回到价值总览</button></div>
+          </div>
+        </div>`;
+    }
+
+    function renderPages(){
+      document.getElementById('page-0').innerHTML = renderStep0();
+      document.getElementById('page-1').innerHTML = renderStep1();
+      document.getElementById('page-2').innerHTML = renderStep2();
+      document.getElementById('page-3').innerHTML = renderStep3();
+      document.getElementById('page-4').innerHTML = renderStep4();
+      document.getElementById('page-5').innerHTML = renderStep5();
+
+      document.querySelectorAll('[data-value]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ valueOpen.add(btn.dataset.value); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-vquiz]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ vquizDone.add(Number(btn.dataset.vquiz)); renderPages(); syncStepVisibility(); });
+      });
+      const restartBtn = document.getElementById('restartBtn');
+      if(restartBtn) restartBtn.addEventListener('click',()=>{ currentStep=0; updateUI(); });
+      const backBtn = document.getElementById('backBtn');
+      if(backBtn) backBtn.addEventListener('click',()=>{ currentStep=1; updateUI(); });
+    }
+
+    function syncStepVisibility(){
+      document.querySelectorAll('.page').forEach((page,i)=> page.classList.toggle('active', i===currentStep));
+    }
+    function updateUI(){
+      renderNav(); renderPages(); syncStepVisibility();
+      const step = STEPS[currentStep];
+      document.getElementById('topIcon').textContent = step.icon;
+      document.getElementById('topMeta1').textContent = `第 ${currentStep+1} 步 / 共 ${STEPS.length} 步`;
+      document.getElementById('topMeta2').textContent = step.title;
+      document.getElementById('progressInner').style.width = `${((currentStep+1)/STEPS.length)*100}%`;
+      document.getElementById('progressVal').textContent = `${currentStep+1} / ${STEPS.length}`;
+      document.getElementById('prevBtn').disabled = currentStep===0;
+      document.getElementById('nextBtn').disabled = currentStep===STEPS.length-1;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    document.getElementById('prevBtn').addEventListener('click',()=>{ if(currentStep>0){ currentStep-=1; updateUI(); } });
+    document.getElementById('nextBtn').addEventListener('click',()=>{ if(currentStep<STEPS.length-1){ currentStep+=1; updateUI(); } });
+    updateUI();
+  </script>
+</body>
+</html>

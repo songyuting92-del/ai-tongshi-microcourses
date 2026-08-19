@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI实验室-人工神经网络与深度学习-离线版</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --nav1: #0f3d2e; --nav2: #064e3b;
+      --orange: #f59e0b; --green: #16a34a; --red: #dc2626; --purple: #9333ea; --teal: #0d9488;
+      --yellow-bg: #fef3c7; --yellow-border: #fcd34d;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: linear-gradient(180deg, var(--nav1), var(--nav2)); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .logo { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .logo .small { font-size: 12px; letter-spacing: .18em; color: #6ee7b7; font-weight: 700; }
+    .logo .title { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .logo .sub { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.55; }
+    .nav { padding: 14px; display: grid; gap: 8px; }
+    .nav-btn { border: 0; background: transparent; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px; border-radius: 14px; cursor: pointer; transition: .2s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.95); }
+    .nav-btn.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .nav-btn .icon { width: 28px; text-align: center; font-size: 20px; }
+    .nav-btn .meta { flex: 1; }
+    .nav-btn .step-no { font-size: 11px; opacity: .7; }
+    .nav-btn .label { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .nav-btn .pill { width: 5px; height: 24px; border-radius: 999px; background: #34d399; display: none; }
+    .nav-btn.active .pill { display: block; }
+    .progress-wrap { margin-top: auto; padding: 18px 20px 22px; border-top: 1px solid rgba(255,255,255,.12); }
+    .progress-wrap .txt { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #34d399; width: 0; transition: .35s ease; }
+    .progress-val { text-align: right; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar .step-icon { font-size: 28px; }
+    .topbar .meta1 { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .topbar .meta2 { font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: #475569; padding: 9px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #0f766e; }
+    .content { padding: 24px; overflow: auto; flex: 1; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    h1, h2, h3, p { margin: 0; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .section-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 14px; }
+    .teacher-note { background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: #854d0e; border-radius: 16px; padding: 14px 16px; line-height: 1.8; position: relative; box-shadow: 0 8px 20px rgba(217, 119, 6, .08); }
+    .teacher-note::before { content: "逐字稿·教师提示"; display: inline-block; font-size: 12px; font-weight: 800; color: white; background: #f59e0b; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .hero { min-height: 220px; border-radius: 22px; overflow: hidden; position: relative; display: flex; align-items: end; background: linear-gradient(135deg, rgba(13,148,136,.30), rgba(15,23,42,.6)), radial-gradient(circle at 20% 20%, rgba(52,211,153,.45), transparent 30%), radial-gradient(circle at 85% 20%, rgba(56,189,248,.32), transparent 28%), linear-gradient(135deg, #0f3d2e, #0f172a); }
+    .hero-inner { position: relative; z-index: 1; padding: 24px; color: white; }
+    .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: .18em; color: #6ee7b7; }
+    .hero h1 { margin-top: 6px; font-size: 34px; font-weight: 900; }
+    .hero p { margin-top: 8px; color: rgba(255,255,255,.82); }
+    .scenario { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px; line-height: 1.8; }
+    .scenario h3 { font-size: 18px; color: #1e3a8a; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .concept { border-radius: 16px; padding: 16px; border: 1px solid; text-align: center; }
+    .concept .big { font-size: 24px; font-weight: 900; }
+    .concept .small { font-size: 13px; margin-top: 6px; opacity: .82; }
+    .c-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .c-orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .c-purple { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .c-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .c-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+    .c-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .term-box { border-radius: 18px; padding: 18px; border-left: 5px solid; line-height: 1.8; background: #fff; }
+    .term-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { color: white; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .dark-box { background: #0f172a; color: white; border-radius: 18px; padding: 18px; }
+    .dark-box .q { display: flex; gap: 10px; margin-top: 10px; color: #cbd5e1; line-height: 1.7; }
+    .congrats { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 16px; padding: 18px; text-align: center; }
+    .footer-tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+    .judge-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; color: #475569; }
+    .mini-btn.yes { border-color: #34d399; color: #047857; }
+    .mini-btn.no { border-color: #fca5a5; color: #b91c1c; }
+    .reveal { font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-top: 8px; line-height: 1.7; }
+    .reveal.ok { background: #dcfce7; color: #166534; }
+    .reveal.no { background: #fee2e2; color: #991b1b; }
+    .summary-item { border-left: 4px solid; border-radius: 0 16px 16px 0; padding: 16px; display: flex; gap: 12px; align-items: flex-start; background:#fff; }
+    .summary-num { width: 34px; height: 34px; border-radius: 999px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    .timeline { position: relative; border-left: 3px solid #cbd5e1; margin-left: 12px; padding-left: 18px; display: grid; gap: 10px; }
+    .timeline .dot { position: relative; }
+    .timeline .dot::before { content:""; position:absolute; left:-27px; top:6px; width:14px; height:14px; border-radius:999px; background:#0d9488; box-shadow:0 0 0 4px #ccfbf1; }
+    @media (max-width: 900px) { .app { display: block; } .sidebar { width: 100%; } .main { min-height: 0; } .topbar { padding: 12px 14px; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions .btn { flex: 1; } .content { padding: 14px; } .grid-3, .grid-2 { grid-template-columns: 1fr; } .nav { grid-template-columns: repeat(2, 1fr); } .nav-btn { min-height: 72px; } }
+    @media (max-width: 560px) { .nav { grid-template-columns: 1fr; } .hero h1 { font-size: 28px; } .section-title { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="small">AI 实验室</div>
+        <div class="title">人工神经网络与深度学习</div>
+        <div class="sub">离线教学版网页<br>双击即可打开使用</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="progress-wrap">
+        <div class="txt">学习进度</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
+        <div class="progress-val" id="progressVal">1 / 6</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="step-icon" id="topIcon">🧠</div>
+          <div>
+            <div class="meta1" id="topMeta1">第 1 步 / 共 6 步</div>
+            <div class="meta2" id="topMeta2">问题引入</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn">← 上一步</button>
+          <button class="btn primary" id="nextBtn">下一步 →</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="container">
+          <section class="page active" id="page-0"></section>
+          <section class="page" id="page-1"></section>
+          <section class="page" id="page-2"></section>
+          <section class="page" id="page-3"></section>
+          <section class="page" id="page-4"></section>
+          <section class="page" id="page-5"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id:0, label:"引入", icon:"🧠", title:"问题引入" },
+      { id:1, label:"神经元模型", icon:"🔬", title:"从生物神经元到人工神经元" },
+      { id:2, label:"加权求和与激活", icon:"🧮", title:"一个神经元在算什么" },
+      { id:3, label:"多层网络与深度学习", icon:"🕸️", title:"从单个神经元到深度网络" },
+      { id:4, label:"训练简述", icon:"🎓", title:"网络是怎么学会的" },
+      { id:5, label:"总结", icon:"✅", title:"通识要点" }
+    ];
+    let currentStep = 0;
+
+    // —— 交互状态：单神经元计算演示 ——
+    let nIn = [1, 0, 1];        // 三个输入 x1 x2 x3 （0~1）
+    let nW  = [0.6, 0.2, 0.2];  // 三个权重 w1 w2 w3 （-1~1）
+    let nB  = 0.0;              // 偏置 b （-1~1）
+    let nAct = 'sigmoid';       // 激活函数 step | sigmoid | relu
+
+    // —— 交互状态：生物→人工神经元对照 ——
+    let bioDone = new Set();
+
+    // —— 交互状态：网络深度切换 ——
+    let depthSel = 1;           // 1 = 浅层(1隐藏层)，3 = 深层(3隐藏层)
+
+    // —— 交互状态：训练演示（单样本梯度下降）——
+    let tW = [0.5, -0.2, 0.4];  // 权重
+    let tB = 0.1;               // 偏置
+    let tLR = 3.0;              // 学习率
+    let tIter = 0;              // 迭代次数
+    const TX = [1, 0, 1];       // 固定训练样本输入
+    const TT = 1;               // 固定训练样本目标输出
+
+    function teacherNote(text){ return `<div class="teacher-note">${text}</div>`; }
+
+    function nf(v){ return Math.round(v*1000)/1000; }
+    function actName(a){ return a==='step'?'阶跃':a==='relu'?'ReLU':'Sigmoid'; }
+
+    // 计算单个神经元
+    function neuronOut(){
+      const z = nW[0]*nIn[0] + nW[1]*nIn[1] + nW[2]*nIn[2] + nB;
+      let y;
+      if(nAct==='step') y = z>=0?1:0;
+      else if(nAct==='relu') y = Math.max(0,z);
+      else y = 1/(1+Math.exp(-z));
+      return { z, y };
+    }
+    // 仅更新计算结果显示，避免拖动滑块时整页重渲染
+    function updateNeuronSpans(){
+      const { z, y } = neuronOut();
+      const lab = (id,v)=>{ const e=document.querySelector(id); if(e) e.textContent = nf(v); };
+      lab('#nx1v', nIn[0]); lab('#nx2v', nIn[1]); lab('#nx3v', nIn[2]);
+      lab('#nw1v', nW[0]); lab('#nw2v', nW[1]); lab('#nw3v', nW[2]); lab('#nbv', nB);
+      const zEl=document.querySelector('#neuronZ'); if(zEl) zEl.textContent = nf(z);
+      const yEl=document.querySelector('#neuronY'); if(yEl) yEl.textContent = nf(y);
+      const fEl=document.querySelector('#neuronFormula');
+      if(fEl) fEl.innerHTML = `z = ${nf(nW[0])}×${nf(nIn[0])} + ${nf(nW[1])}×${nf(nIn[1])} + ${nf(nW[2])}×${nf(nIn[2])} + ${nf(nB)} = <strong style="color:#0d9488">${nf(z)}</strong>　→　y = ${actName(nAct)}(z) = <strong style="color:#9333ea">${nf(y)}</strong>`;
+    }
+    function bindNeuron(){
+      const bEl = document.querySelector('#nb');
+      if(bEl) bEl.addEventListener('input',()=>{ nB = parseFloat(bEl.value); updateNeuronSpans(); });
+      [['#nx1',nIn,0],['#nx2',nIn,1],['#nx3',nIn,2],['#nw1',nW,0],['#nw2',nW,1],['#nw3',nW,2]].forEach(([sel,arr,idx])=>{
+        const el=document.querySelector(sel);
+        if(el) el.addEventListener('input',()=>{ arr[idx]=parseFloat(el.value); updateNeuronSpans(); });
+      });
+      document.querySelectorAll('[data-act]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ nAct = btn.dataset.act; renderPages(); syncStepVisibility(); });
+      });
+      updateNeuronSpans();
+    }
+
+    // 训练一步（对固定样本做一步梯度下降）
+    function trainStep(){
+      const z = tW[0]*TX[0] + tW[1]*TX[1] + tW[2]*TX[2] + tB;
+      const y = 1/(1+Math.exp(-z));
+      const err = TT - y;
+      const g = y*(1-y);
+      tW[0]+= tLR*err*g*TX[0]; tW[1]+= tLR*err*g*TX[1]; tW[2]+= tLR*err*g*TX[2]; tB += tLR*err*g;
+      tIter++;
+    }
+    function trainReset(){ tW=[0.5,-0.2,0.4]; tB=0.1; tIter=0; }
+
+    // ===================== 各步骤渲染 =====================
+    function renderStep0(){
+      return `
+        <div class="stack">
+          <div class="hero">
+            <div class="hero-inner">
+              <div class="kicker">人工智能实验室 · 机器学习与深度学习</div>
+              <h1>人工神经网络与深度学习</h1>
+              <p>人脑由约 860 亿个神经元连接而成，能看、能听、能思考。计算机能否"模仿"这种结构变得聪明？</p>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>💬 真实场景</h3>
+            <p>刚才我们在 3.2 节用"感知器"做决策：把几个因素加权求和，再和阈值比大小。其实，感知器就是最简单的人工神经元。把成千上万个这样的"小计算器"连成网络，就得到了今天大放异彩的<strong>人工神经网络与深度学习</strong>。</p>
+            <p style="margin-top:8px;"><strong>请你想一想：一个连加减乘除都嫌慢的神经元，是怎么凑出"会认图、会说话"的智能的？</strong></p>
+            <p style="margin-top:8px; color:#475569;">沿着"生物启发 → 单个神经元怎么算 → 多层叠加 → 怎么训练 → 通识要点"一步步看下去。</p>
+          </div>
+          ${teacherNote('用"人脑 vs 计算机"的对照切入，把上节课的感知器自然接成"人工神经元"。先给直觉：智能不是来自单个神经元，而来自海量连接。后面再用可交互演示把直觉坐实。')}
+          <div class="grid-3">
+            <div class="concept c-teal"><div class="big">生物启发</div><div class="small">神经元→人工神经元</div></div>
+            <div class="concept c-orange"><div class="big">加权求和</div><div class="small">x·w + b → 激活</div></div>
+            <div class="concept c-purple"><div class="big">深度网络</div><div class="small">多层 → 会学习</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep1(){
+      const BIO = [
+        { k:"树突（接收）", a:"输入 x₁, x₂, …… 接收外界信号", open: bioDone.has(0) },
+        { k:"细胞体（整合）", a:"加权求和 z = Σ wᵢxᵢ + b，并与阈值比较", open: bioDone.has(1) },
+        { k:"轴突（输出）", a:"经激活函数得到输出 y，传给下一层", open: bioDone.has(2) }
+      ];
+      const items = BIO.map((m,i)=>`
+        <div class="quiz-card" data-bio="${i}" style="cursor:pointer;">
+          <div style="font-weight:800;color:#115e59;">🧬 ${m.k}</div>
+          ${m.open ? `<div style="margin-top:8px;color:#475569;line-height:1.7;">对应人工神经元：<strong>${m.a}</strong></div>` : `<div style="margin-top:8px;color:#94a3b8;font-size:13px;">点击展开对应的人工神经元部件 ▾</div>`}
+        </div>`).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">从生物神经元到人工神经元</div>
+            <div class="section-sub">人工神经网络（ANN）是模仿生物神经网络结构与功能的数学模型。点击查看一一对应。</div>
+          </div>
+          ${teacherNote('强调"仿生"思想：生物神经元接收→整合→输出，人工神经元就是 输入→加权求和→激活输出。1957 年罗森布拉特提出感知器，就是带阈值激活函数的单层人工神经元，也是教材 3.2 节的主角。')}
+          <div class="grid-3">${items}</div>
+          <div class="term-box" style="border-left-color:#0d9488; background:#f0fdfa;">
+            <div class="term-head"><span class="tag" style="background:#0d9488;">单个神经元模型</span><strong style="color:#115e59;">输入 · 权重 · 偏置 · 激活函数</strong></div>
+            <div style="margin-top:6px;">x₁, x₂, …, xₙ 为输入信号；w₁, w₂, …, wₙ 为各输入的<strong>权重</strong>（代表该输入的重要性）；b 为<strong>偏置</strong>；f 为<strong>激活函数</strong>。神经元的输出由"加权求和后再过激活函数"决定。</div>
+            <div style="margin-top:10px;">教材给出的形式：<strong>y = f( Σ wᵢxᵢ − θ )</strong>，其中 θ 为阈值。把它改写为 <strong>y = f( Σ wᵢxᵢ + b )</strong>（令 b = −θ）更符合现代写法，本微课统一采用后者。</div>
+          </div>
+          <div class="scenario"><h3>💡 一句话记忆</h3><p>"生物神经元会算账，人工神经元就是把这笔账用数学式写出来"——先加权求和，再过一道激活函数。</p></div>
+        </div>`;
+    }
+
+    function renderStep2(){
+      const actBtns = ['step','sigmoid','relu'].map(a=>{
+        const on = nAct===a;
+        return `<button class="mini-btn ${on?'yes':''}" data-act="${a}" style="${on?'background:var(--teal);color:#fff;border-color:var(--teal);':''}">${actName(a)}</button>`;
+      }).join('');
+      const slider = (id,label,arr,idx,min,max,step,unit)=>`
+        <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px;">
+            <span>${label}</span><span style="color:#0d9488;">值：<span id="${id}v">0</span></span>
+          </div>
+          <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${arr[idx]}" style="width:100%;margin-top:8px;">
+        </div>`;
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">一个神经元在算什么</div>
+            <div class="section-sub">拖动下面滑块，实时看 加权求和 z 与 激活后输出 y 怎么变。</div>
+          </div>
+          ${teacherNote('这是本节最核心的可交互演示：让学生亲手"调参"，体会神经元就是个小型计算器。重点讲清——改变权重 = 改变该输入的重要性；改变激活函数 = 改变"决策方式"（阶跃像开关、Sigmoid 像概率、ReLU 只留正数）。')}
+          <div class="card">
+            <div style="font-weight:800;color:#115e59;margin-bottom:10px;">① 输入与权重</div>
+            <div class="grid-3">
+              ${slider('#nx1','输入 x₁',nIn,0,0,1,0.05)}
+              ${slider('#nx2','输入 x₂',nIn,1,0,1,0.05)}
+              ${slider('#nx3','输入 x₃',nIn,2,0,1,0.05)}
+            </div>
+            <div class="grid-3" style="margin-top:12px;">
+              ${slider('#nw1','权重 w₁',nW,0,-1,1,0.05)}
+              ${slider('#nw2','权重 w₂',nW,1,-1,1,0.05)}
+              ${slider('#nw3','权重 w₃',nW,2,-1,1,0.05)}
+            </div>
+            <div style="margin-top:12px;">${slider('#nb','偏置 b',[nB],0,-1,1,0.05)}</div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;color:#115e59;margin-bottom:6px;">② 选择激活函数</div>
+            <div class="judge-row">${actBtns}</div>
+            <div style="margin-top:12px;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:14px;font-size:15px;line-height:1.9;" id="neuronFormula">z = …　→　y = …</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+              <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;padding:14px;text-align:center;">
+                <div style="font-size:13px;color:#0f766e;font-weight:700;">加权求和  z</div>
+                <div style="font-size:30px;font-weight:900;color:#0d9488;" id="neuronZ">0</div>
+              </div>
+              <div style="background:#faf5ff;border:1px solid #d8b4fe;border-radius:14px;padding:14px;text-align:center;">
+                <div style="font-size:13px;color:#6b21a8;font-weight:700;">激活输出  y</div>
+                <div style="font-size:30px;font-weight:900;color:#9333ea;" id="neuronY">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="scenario"><h3>🧩 试一试</h3><p>把激活函数切到 <strong>Sigmoid</strong>，把三个权重都设成 0.6、偏置设 0、输入全 1：z≈1.8，y≈0.86（接近"是"）。再把某权重改成 −1 看看输出如何被"压制"——这就是权重在"表决"。</p></div>
+        </div>`;
+    }
+
+    function renderStep3(){
+      const deep = depthSel>=3;
+      const head = deep
+        ? `<span class="tag" style="background:#a855f7;">深度网络</span><strong style="color:#6b21a8;">多个隐藏层（含 3 个隐藏层）</strong>`
+        : `<span class="tag" style="background:#0d9488;">浅层网络</span><strong style="color:#115e59;">仅 1 个隐藏层</strong>`;
+      const desc = deep
+        ? `含有<strong>多个隐藏层</strong>的多层神经网络就是一种<strong>深度学习</strong>结构（教材图 3.3.3）。它通过逐层特征变换，把底层简单特征组合成更抽象的高层表示，更适合处理大样本数据。深度学习的概念由欣顿（Hinton）等人于 <strong>2006 年</strong>提出，是人工智能第三次热潮的标志。`
+        : `神经网络的逻辑结构包括<strong>输入层、隐藏层、输出层</strong>。每个圆圈是一个神经元（处理单元），层与层之间用权重连接。单层隐藏层已能完成较复杂的非线性分类，但"深度"还不高。`;
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">从单个神经元到深度网络</div>
+            <div class="section-sub">把神经元分层叠起来，就得到能处理复杂问题的网络。点击切换深度。</div>
+          </div>
+          ${teacherNote('用"积木叠加"类比：单个神经元只会简单计算，但输入层→隐藏层→输出层逐层传递（前向传播），再叠很多隐藏层，就能学到图像、语音里极复杂的模式。多隐藏层 = 深度学习，这是 2006 年欣顿的里程碑贡献。')}
+          <div class="judge-row">
+            <button class="mini-btn ${depthSel<3?'yes':''}" data-depth="1" style="${depthSel<3?'background:var(--teal);color:#fff;border-color:var(--teal);':''}">浅层网络（1 隐藏层）</button>
+            <button class="mini-btn ${deep?'yes':''}" data-depth="3" style="${deep?'background:#a855f7;color:#fff;border-color:#a855f7;':''}">深度网络（3 隐藏层）</button>
+          </div>
+          <div class="term-box" style="border-left-color:${deep?'#a855f7':'#0d9488'}; background:${deep?'#faf5ff':'#f0fdfa'};">
+            <div class="term-head">${head}</div>
+            <div style="margin-top:6px;">${desc}</div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">🕸️ 网络逻辑结构</div>
+            <div style="margin-top:10px;line-height:1.9;color:#e2e8f0;">输入层（接收信号） → 隐藏层（分解、加工特征） → 输出层（整合结果）。每层神经元把上层输出当作自己的输入，再加权求和 + 激活后传给下一层，这就是<strong style="color:#34d399;">前向传播</strong>。想象一条从左到右的信息流水线。</div>
+          </div>
+          <div class="scenario"><h3>💡 一句话记忆</h3><p>神经元叠成层、层叠成网；叠得够"深"（多隐藏层），就成了让 AI 爆发的<strong>深度学习</strong>。</p></div>
+        </div>`;
+    }
+
+    function renderStep4(){
+      const z = tW[0]*TX[0] + tW[1]*TX[1] + tW[2]*TX[2] + tB;
+      const y = 1/(1+Math.exp(-z));
+      const err = TT - y;
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">网络是怎么学会的</div>
+            <div class="section-sub">用一步"梯度下降"直观感受：网络靠不断改权重来逼近正确答案。</div>
+          </div>
+          ${teacherNote('训练本质 = 调权重。这里用单个样本、一步梯度下降演示：先前向算出 y，再算误差（目标−实际），按"误差越大、相关输入越大→权重改得越多"的规则更新权重，误差随之缩小。真实网络对海量样本反复做这件事，并用"反向传播"把误差从输出层逐层传回——本演示只取其中最核心的一步。')}
+          <div class="card">
+            <div style="font-weight:800;color:#115e59;margin-bottom:8px;">🎯 训练演示（样本：输入 [1, 0, 1]，目标输出 1）</div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;font-size:14px;">
+              <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;">权重 w₁, w₂, w₃<br><strong style="color:#0d9488;">${nf(tW[0])}, ${nf(tW[1])}, ${nf(tW[2])}</strong></div>
+              <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;">偏置 b<br><strong style="color:#0d9488;">${nf(tB)}</strong></div>
+              <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:10px;">当前输出 y（Sigmoid）<br><strong style="color:#9333ea;">${nf(y)}</strong></div>
+              <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:10px;">误差 = 目标 − y<br><strong style="color:#b45309;">${nf(err)}</strong></div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn primary" data-train="step">训练一步 ↓</button>
+              <button class="btn" data-train="reset">重置权重</button>
+              <span style="align-self:center;color:#64748b;font-size:13px;">已迭代 <strong id="iterCount">${tIter}</strong> 次</span>
+            </div>
+            <div style="margin-top:10px;color:#475569;font-size:13px;line-height:1.8;">每点一次"训练一步"，权重按误差方向微调，y 会越来越接近 1。多点击几次观察误差缩小——这就是"学习"。</div>
+          </div>
+          <div class="term-box" style="border-left-color:#9333ea; background:#faf5ff;">
+            <div class="term-head"><span class="tag" style="background:#9333ea;">训练与反向传播</span></div>
+            <div style="margin-top:6px;"><strong>前向传播：</strong>样本从输入层一路算到输出层，得到预测值。<br><strong style="margin-top:8px;display:inline-block;">反向传播（简述）：</strong>把"预测值与目标的误差"从输出层沿网络反向传回，据此调整每一层的权重，使误差变小。海量样本反复迭代，网络便"学会"了规律。</div>
+          </div>
+          <div class="scenario"><h3>🧩 课堂小活动</h3><p>教材表 3.3.3 给出 4 个样本，输出总与第一列输入一致；测试 [1,0,0] 应输出 1。同桌互相说说：网络靠什么自己"发现"这条规律？（提示：不断调权重，让误差最小。）</p></div>
+        </div>`;
+    }
+
+    function renderStep5(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">通识要点</div>
+            <div class="section-sub">把"人工神经网络与深度学习"归纳成三句话。</div>
+          </div>
+          ${teacherNote('总结回扣引入：单个神经元只会简单计算，但海量连接 + 可调权重 + 多层叠加，就让机器"学会"认图、听话。鼓励学生用自己的话复述：加权求和→激活→多层→训练。')}
+          <div class="stack">
+            <div class="summary-item" style="border-left-color:#0d9488; background:#f0fdfa;">
+              <div class="summary-num" style="background:#0d9488;">①</div>
+              <div><strong>人工神经元 = 输入·权重·偏置·激活函数</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">受生物神经元启发，单个神经元先算 z = Σ wᵢxᵢ + b，再经激活函数（阶跃 / Sigmoid / ReLU）得到输出 y。权重代表各输入的重要性。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#9333ea; background:#faf5ff;">
+              <div class="summary-num" style="background:#9333ea;">②</div>
+              <div><strong>多层叠加 = 深度网络</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">输入层→隐藏层→输出层逐层前向传播；含多个隐藏层的网络即深度学习，由欣顿等人 2006 年提出，是 AI 第三次热潮标志。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#f59e0b; background:#fff7ed;">
+              <div class="summary-num" style="background:#f59e0b;">③</div>
+              <div><strong>训练 = 用误差不断调权重</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">前向传播得预测值，反向传播把误差传回并调整权重；海量样本反复迭代，网络便"学会"规律。应用遍及模式识别、计算机视觉、语音等。</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 延伸思考</div>
+            <div class="q"><strong style="color:#34d399;">Q1</strong><span>单个神经元只会加减乘和比较，为什么连起来却能"认猫""听懂话"？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q2</strong><span>如果训练样本很少或带错标签，网络会学到什么？这给你什么启发？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q3</strong><span>深度学习依赖大数据、强算法、高算力——它和第一、二节"三大驱动"如何呼应？</span></div>
+          </div>
+          <div class="congrats">
+            <div style="font-size:30px;">🎉</div>
+            <div style="font-weight:900;color:#064e3b;margin-top:4px;">恭喜完成本节课！</div>
+            <div style="margin-top:6px;color:#0f766e;">你已理解：神经元的加权求和与激活、多层深度网络、以及用误差训练权重的原理</div>
+            <div class="footer-tools"><button class="btn" id="restartBtn">重新学习</button><button class="btn" id="goCalcBtn">回到神经元计算</button></div>
+          </div>
+        </div>`;
+    }
+
+    function renderPages(){
+      document.getElementById('page-0').innerHTML = renderStep0();
+      document.getElementById('page-1').innerHTML = renderStep1();
+      document.getElementById('page-2').innerHTML = renderStep2();
+      document.getElementById('page-3').innerHTML = renderStep3();
+      document.getElementById('page-4').innerHTML = renderStep4();
+      document.getElementById('page-5').innerHTML = renderStep5();
+
+      document.querySelectorAll('[data-bio]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ bioDone.add(Number(btn.dataset.bio)); renderPages(); syncStepVisibility(); });
+      });
+      bindNeuron();
+      document.querySelectorAll('[data-depth]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ depthSel=Number(btn.dataset.depth); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-train]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          if(btn.dataset.train==='step') trainStep();
+          else if(btn.dataset.train==='reset') trainReset();
+          renderPages(); syncStepVisibility();
+        });
+      });
+      const restartBtn = document.getElementById('restartBtn');
+      if(restartBtn) restartBtn.addEventListener('click',()=>{ currentStep=0; updateUI(); });
+      const goCalcBtn = document.getElementById('goCalcBtn');
+      if(goCalcBtn) goCalcBtn.addEventListener('click',()=>{ currentStep=2; updateUI(); });
+    }
+
+    function syncStepVisibility(){
+      document.querySelectorAll('.page').forEach((page,i)=> page.classList.toggle('active', i===currentStep));
+    }
+    function updateUI(){
+      renderNav(); renderPages(); syncStepVisibility();
+      const step = STEPS[currentStep];
+      document.getElementById('topIcon').textContent = step.icon;
+      document.getElementById('topMeta1').textContent = `第 ${currentStep+1} 步 / 共 ${STEPS.length} 步`;
+      document.getElementById('topMeta2').textContent = step.title;
+      document.getElementById('progressInner').style.width = `${((currentStep+1)/STEPS.length)*100}%`;
+      document.getElementById('progressVal').textContent = `${currentStep+1} / ${STEPS.length}`;
+      document.getElementById('prevBtn').disabled = currentStep===0;
+      document.getElementById('nextBtn').disabled = currentStep===STEPS.length-1;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    function renderNav(){
+      const nav=document.getElementById('nav');
+      nav.innerHTML = STEPS.map(step=>`
+        <button class="nav-btn ${step.id===currentStep?'active':''}" data-step="${step.id}">
+          <div class="icon">${step.icon}</div>
+          <div class="meta"><div class="step-no">第 ${step.id+1} 步</div><div class="label">${step.label}</div></div>
+          <div class="pill"></div>
+        </button>`).join('');
+      nav.querySelectorAll('.nav-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{ currentStep=Number(btn.dataset.step); updateUI(); });
+      });
+    }
+    document.getElementById('prevBtn').addEventListener('click',()=>{ if(currentStep>0){ currentStep-=1; updateUI(); } });
+    document.getElementById('nextBtn').addEventListener('click',()=>{ if(currentStep<STEPS.length-1){ currentStep+=1; updateUI(); } });
+    updateUI();
+  </script>
+</body>
+</html>

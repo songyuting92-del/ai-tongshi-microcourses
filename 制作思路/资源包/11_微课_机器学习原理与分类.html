@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI实验室-机器学习原理与分类-离线版</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --nav1: #0f3d2e; --nav2: #064e3b;
+      --orange: #f59e0b; --green: #16a34a; --red: #dc2626; --purple: #9333ea; --teal: #0d9488;
+      --yellow-bg: #fef3c7; --yellow-border: #fcd34d;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: linear-gradient(180deg, var(--nav1), var(--nav2)); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .logo { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .logo .small { font-size: 12px; letter-spacing: .18em; color: #6ee7b7; font-weight: 700; }
+    .logo .title { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .logo .sub { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.55; }
+    .nav { padding: 14px; display: grid; gap: 8px; }
+    .nav-btn { border: 0; background: transparent; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px; border-radius: 14px; cursor: pointer; transition: .2s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.95); }
+    .nav-btn.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .nav-btn .icon { width: 28px; text-align: center; font-size: 20px; }
+    .nav-btn .meta { flex: 1; }
+    .nav-btn .step-no { font-size: 11px; opacity: .7; }
+    .nav-btn .label { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .nav-btn .pill { width: 5px; height: 24px; border-radius: 999px; background: #34d399; display: none; }
+    .nav-btn.active .pill { display: block; }
+    .progress-wrap { margin-top: auto; padding: 18px 20px 22px; border-top: 1px solid rgba(255,255,255,.12); }
+    .progress-wrap .txt { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #34d399; width: 0; transition: .35s ease; }
+    .progress-val { text-align: right; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar .step-icon { font-size: 28px; }
+    .topbar .meta1 { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .topbar .meta2 { font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: #475569; padding: 9px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #0f766e; }
+    .content { padding: 24px; overflow: auto; flex: 1; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    h1, h2, h3, p { margin: 0; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .section-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 14px; }
+    .teacher-note { background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: #854d0e; border-radius: 16px; padding: 14px 16px; line-height: 1.8; position: relative; box-shadow: 0 8px 20px rgba(217, 119, 6, .08); }
+    .teacher-note::before { content: "逐字稿·教师提示"; display: inline-block; font-size: 12px; font-weight: 800; color: white; background: #f59e0b; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .hero { min-height: 220px; border-radius: 22px; overflow: hidden; position: relative; display: flex; align-items: end; background: linear-gradient(135deg, rgba(13,148,136,.30), rgba(15,23,42,.6)), radial-gradient(circle at 20% 20%, rgba(52,211,153,.45), transparent 30%), radial-gradient(circle at 85% 20%, rgba(56,189,248,.32), transparent 28%), linear-gradient(135deg, #0f3d2e, #0f172a); }
+    .hero-inner { position: relative; z-index: 1; padding: 24px; color: white; }
+    .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: .18em; color: #6ee7b7; }
+    .hero h1 { margin-top: 6px; font-size: 34px; font-weight: 900; }
+    .hero p { margin-top: 8px; color: rgba(255,255,255,.82); }
+    .scenario { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px; line-height: 1.8; }
+    .scenario h3 { font-size: 18px; color: #1e3a8a; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .concept { border-radius: 16px; padding: 16px; border: 1px solid; text-align: center; }
+    .concept .big { font-size: 24px; font-weight: 900; }
+    .concept .small { font-size: 13px; margin-top: 6px; opacity: .82; }
+    .c-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .c-orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .c-purple { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .c-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .c-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+    .c-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .term-box { border-radius: 18px; padding: 18px; border-left: 5px solid; line-height: 1.8; background: #fff; }
+    .term-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { color: white; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .dark-box { background: #0f172a; color: white; border-radius: 18px; padding: 18px; }
+    .dark-box .q { display: flex; gap: 10px; margin-top: 10px; color: #cbd5e1; line-height: 1.7; }
+    .congrats { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 16px; padding: 18px; text-align: center; }
+    .footer-tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+    .judge-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; color: #475569; }
+    .mini-btn.yes { border-color: #34d399; color: #047857; }
+    .mini-btn.no { border-color: #fca5a5; color: #b91c1c; }
+    .reveal { font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-top: 8px; line-height: 1.7; }
+    .reveal.ok { background: #dcfce7; color: #166534; }
+    .reveal.no { background: #fee2e2; color: #991b1b; }
+    .summary-item { border-left: 4px solid; border-radius: 0 16px 16px 0; padding: 16px; display: flex; gap: 12px; align-items: flex-start; background:#fff; }
+    .summary-num { width: 34px; height: 34px; border-radius: 999px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    .timeline { position: relative; border-left: 3px solid #cbd5e1; margin-left: 12px; padding-left: 18px; display: grid; gap: 10px; }
+    .timeline .dot { position: relative; }
+    .timeline .dot::before { content:""; position:absolute; left:-27px; top:6px; width:14px; height:14px; border-radius:999px; background:#0d9488; box-shadow:0 0 0 4px #ccfbf1; }
+    @media (max-width: 900px) { .app { display: block; } .sidebar { width: 100%; } .main { min-height: 0; } .topbar { padding: 12px 14px; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions .btn { flex: 1; } .content { padding: 14px; } .grid-3, .grid-2 { grid-template-columns: 1fr; } .nav { grid-template-columns: repeat(2, 1fr); } .nav-btn { min-height: 72px; } }
+    @media (max-width: 560px) { .nav { grid-template-columns: 1fr; } .hero h1 { font-size: 28px; } .section-title { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="small">AI 实验室</div>
+        <div class="title">机器学习原理与分类</div>
+        <div class="sub">离线教学版网页<br>双击即可打开使用</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="progress-wrap">
+        <div class="txt">学习进度</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
+        <div class="progress-val" id="progressVal">1 / 6</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="step-icon" id="topIcon">🤖</div>
+          <div>
+            <div class="meta1" id="topMeta1">第 1 步 / 共 6 步</div>
+            <div class="meta2" id="topMeta2">问题引入</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn">← 上一步</button>
+          <button class="btn primary" id="nextBtn">下一步 →</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="container">
+          <section class="page active" id="page-0"></section>
+          <section class="page" id="page-1"></section>
+          <section class="page" id="page-2"></section>
+          <section class="page" id="page-3"></section>
+          <section class="page" id="page-4"></section>
+          <section class="page" id="page-5"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id:0, label:"引入", icon:"🤖", title:"问题引入" },
+      { id:1, label:"什么是ML", icon:"🧠", title:"什么是机器学习" },
+      { id:2, label:"监督学习", icon:"🏷️", title:"监督学习" },
+      { id:3, label:"无监督·强化", icon:"🔄", title:"无监督与强化学习" },
+      { id:4, label:"训练·过拟合", icon:"⚠️", title:"训练与测试(过拟合)" },
+      { id:5, label:"总结", icon:"✅", title:"通识要点" }
+    ];
+    let currentStep = 0;
+    let boundaryThreshold = 200;   // 决策边界 x 坐标 (40..360)
+    let modelComplexity = 4;       // 模型复杂度 1..10
+    let activeLearn = 0;           // 0监督 1无监督 2强化
+    let quizDone1 = new Set();
+
+    function teacherNote(text){ return `<div class="teacher-note">${text}</div>`; }
+
+    // 分类边界演示数据：每点 [x, y, 真实类别(0=A类,1=B类)]
+    const BOUNDARY_POINTS = [
+      [60,60,0],[85,120,0],[55,185,0],[105,95,0],[75,225,0],[125,160,0],[95,255,0],[200,150,0],
+      [250,70,1],[300,125,1],[270,205,1],[330,95,1],[240,245,1],[315,180,1],[285,260,1],[190,225,1]
+    ];
+
+    function boundaryStats(){
+      let correct = 0;
+      BOUNDARY_POINTS.forEach(p=>{ const pred = p[0] >= boundaryThreshold ? 1 : 0; if(pred === p[2]) correct++; });
+      const total = BOUNDARY_POINTS.length;
+      return { correct, total, acc: Math.round(correct/total*1000)/10 };
+    }
+
+    function boundarySvg(){
+      const W = 400, H = 300;
+      const s = boundaryStats();
+      let circles = '';
+      BOUNDARY_POINTS.forEach(p=>{
+        const pred = p[0] >= boundaryThreshold ? 1 : 0;
+        const correct = pred === p[2];
+        const fill = p[2] === 0 ? '#0d9488' : '#f59e0b';
+        const ring = correct ? '' : 'stroke="#dc2626" stroke-width="3"';
+        circles += `<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${fill}" ${ring}><title>真实:${p[2]===0?'A':'B'}类 预测:${pred===0?'A':'B'}类</title></circle>`;
+      });
+      const shade = `<rect x="${boundaryThreshold}" y="0" width="${W-boundaryThreshold}" height="${H}" fill="#f59e0b" opacity="0.07"/>`;
+      const line = `<line x1="${boundaryThreshold}" y1="0" x2="${boundaryThreshold}" y2="${H}" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 5"/>`;
+      return `<svg viewBox="0 0 400 300" style="width:100%;border:1px solid var(--border);border-radius:16px;background:#f8fafc;display:block;">
+        ${shade}${line}${circles}
+        <text x="10" y="20" style="font-size:12px;fill:#475569;font-family:Consolas,monospace;">← 预测为 A 类　|　预测为 B 类 →</text>
+        <text x="${boundaryThreshold+6}" y="290" style="font-size:12px;fill:#b91c1c;font-family:Consolas,monospace;">x = ${boundaryThreshold}</text>
+      </svg>`;
+    }
+
+    function overfitData(c){
+      const train = Math.min(100, Math.round((70 + c*3)*10)/10);          // 训练集准确率随复杂度上升
+      const raw = 100 - 2.3*(c-4)*(c-4);
+      const test = Math.max(20, Math.round(raw*10)/10);                    // 测试集先升后降
+      return { train, test };
+    }
+
+    // ============ 各步骤渲染 ============
+    function renderStep0(){
+      return `
+        <div class="stack">
+          <div class="hero">
+            <div class="hero-inner">
+              <div class="kicker">人工智能实验室 · 机器学习</div>
+              <h1>机器学习原理与分类</h1>
+              <p>机器不会"背程序"，却能自己从数据里"学"出规律——它是怎么做到的？</p>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>💬 真实场景</h3>
+            <p>教材里的 FlappyBird 小游戏分了三组：第一组靠<strong>人</strong>不停点击让小鸟躲障碍；第二组是<strong>有监督学习</strong>，人先示范"通关/撞墙"，程序记下正反馈与负反馈，练一阵后 AI 自己飞；第三组是<strong>无监督学习</strong>，机器自动生成一群小鸟各种尝试，失败的淘汰、下一代再试，最后也能自主通关。</p>
+            <p style="margin-top:8px;"><strong>想一想：为什么同样的小鸟、同样的障碍，有/无监督的两组能"自己越飞越好"，而第一组只能靠人？</strong></p>
+            <p style="margin-top:8px;color:#475569;">要回答这个问题，我们沿着"什么是机器学习 → 三大学习类型 → 训练与测试"一步步看下去。</p>
+          </div>
+          ${teacherNote('用 FlappyBird 三组对比切入，先建立直觉：机器学习不是人写死规则，而是让程序从"经验数据"里自己找规律。这一节不背公式，先把"学什么、怎么学"讲清楚。')}
+          <div class="grid-3">
+            <div class="concept c-teal"><div class="big">规律</div><div class="small">从数据自动学习</div></div>
+            <div class="concept c-orange"><div class="big">数据</div><div class="small">训练的原料</div></div>
+            <div class="concept c-purple"><div class="big">模型</div><div class="small">学到的"函数"</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep1(){
+      const s = boundaryStats();
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">什么是机器学习</div>
+            <div class="section-sub">教材定义：利用过去的数据训练模型，再用模型对将来做预测。</div>
+          </div>
+          ${teacherNote('强调教材原话：模型可以理解为一个函数。确定模型=选函数；训练=用已有数据确定参数；使用=把新数据代入函数求值。机器学习的核心，就是"自动从数据里找出这个函数"，而不是程序员手敲规则。')}
+          <div class="term-box" style="border-left-color:#0d9488;background:#f0fdfa;">
+            <div class="term-head"><span class="tag" style="background:#0d9488;">定义</span><strong style="color:#115e59;">机器学习（Machine Learning）</strong></div>
+            <div>人工智能的核心分支，研究计算机怎样<strong>模拟人类学习行为</strong>，从数据中自动获取知识、改善自身性能。它<strong>不是"显式编程"</strong>（人写死 if/else），而是"给数据，让机器自己找规律"。</div>
+          </div>
+          <div class="scenario"><h3>🎯 互动演示：学习 = 找到区分边界</h3><p>下面平面上有两类点（青色 A 类、橙色 B 类，已用红圈标出"判错"的点）。拖动滑块移动红色<strong>决策边界</strong>，把两类分开——这就是"分类学习"在做的事：找到一条把数据分开的线。</p></div>
+          ${boundarySvg()}
+          <div class="slider-box" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+              <div style="font-weight:800;">移动决策边界 x = <span id="bVal" style="color:#0d9488;font-family:Consolas,monospace;">${boundaryThreshold}</span></div>
+            </div>
+            <input id="boundaryRange" type="range" min="40" max="360" value="${boundaryThreshold}" style="width:100%;accent-color:#0d9488;" />
+            <div class="judge-row" style="margin-top:12px;">
+              <div class="concept c-teal" style="flex:1;"><div class="big">${s.correct}/${s.total}</div><div class="small">分类正确点数</div></div>
+              <div class="concept c-purple" style="flex:1;"><div class="big">${s.acc}%</div><div class="small">分类准确率</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 想一想</div>
+            <div class="q"><strong style="color:#34d399;">Q</strong><span>把边界拖到最左或最右会怎样？为什么两类边界"之间有重叠"时，准确率永远到不了 100%？</span></div>
+          </div>
+          </div>`;
+    }
+
+    function renderStep2(){
+      const quiz = [
+        { t:"银行用大量“已欺诈/正常”的历史交易训练模型，再判断新交易是否欺诈——这属于？", a:"有监督学习", why:"使用了带标签（已欺诈/正常）的训练样本，属于有监督学习。" },
+        { t:"老师把学生按“成绩相近”自动分成几组，事先并不告诉机器每组叫什么——这属于？", a:"无监督学习", why:"没有现成标签，机器自己根据数据特点聚类，属于无监督学习。" },
+        { t:"AlphaGo 通过“赢棋奖励、输棋惩罚”不断调整策略——这体现了哪类学习？", a:"强化学习", why:"根据环境反馈的奖励/惩罚调整参数以达成目标，是强化学习。" }
+      ];
+      const cards = quiz.map((q,i)=>{
+        const open = quizDone1.has(i);
+        const rev = open ? `<div class="reveal ok"><strong>答案：${q.a}</strong>　${q.why}</div>` : '';
+        return `<div class="quiz-card" data-q1="${i}" style="cursor:pointer;"><div style="font-weight:800;">${i+1}. ${q.t}</div>${open?`<div style="margin-top:8px;color:#475569;">点击收起 ▴</div>${rev}`:`<div style="margin-top:8px;color:#94a3b8;font-size:13px;">点击查看解析 ▾</div>`}</div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">监督学习</div>
+            <div class="section-sub">先给数据"贴标签"，再让机器照着学。</div>
+          </div>
+          ${teacherNote('监督学习是高中教材最重点的类型。用"老师批改作业"类比：训练样本 = 带标准答案的练习题；模型 = 学生的解题方法；测试数据 = 考试新题。先练带答案的，才能应付没见过的。')}
+          <div class="term-box" style="border-left-color:#16a34a;background:#f0fdf4;">
+            <div class="term-head"><span class="tag" style="background:#16a34a;">有监督学习</span><strong style="color:#166534;">Supervised Learning</strong></div>
+            <div>通过<strong>已有训练样本（已知数据及其对应输出）</strong>来训练，建立模型，再用这个模型计算测试数据（未知数据）的输出，实现数据的分类与判断。关键在于：<strong>训练时每个样本都带着"正确答案"（标签）</strong>。</div>
+          </div>
+          <div class="grid-2">
+            <div class="concept c-green" style="text-align:left;"><div class="big" style="font-size:18px;">训练集</div><div class="small">带标签的数据，用来"学"模型参数</div></div>
+            <div class="concept c-blue" style="text-align:left;"><div class="big" style="font-size:18px;">测试集</div><div class="small">没见过的新数据，用来"考"模型泛化能力</div></div>
+          </div>
+          <div>
+            <div class="section-sub" style="margin-bottom:8px;">小测验：判断下列场景属于哪类学习</div>
+            <div class="stack">${cards}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep3(){
+      const tabs = [
+        { n:"有监督学习", d:"数据带标签。用“已知输入→已知输出”的样本训练模型，再对新数据做分类/预测。典型：垃圾邮件识别、图像分类。" },
+        { n:"无监督学习", d:"数据无标签。机器自己根据整体数据特点分组或降维，如“聚类”——把相似的数据自动聚成一堆。典型：客户分群、异常检测。" },
+        { n:"强化学习", d:"试错 + 奖励。学习系统根据环境反馈的奖励/惩罚调整参数，追求长期累积奖励最大化。典型：博弈（AlphaGo）、机器人控制、迷宫策略。" }
+      ];
+      const t = tabs[activeLearn];
+      const btns = tabs.map((x,i)=>`<button class="mini-btn ${i===activeLearn?'yes':''}" data-learn="${i}" style="${i===activeLearn?'background:#0d9488;color:#fff;border-color:#0d9488;':''}">${x.n}</button>`).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">无监督学习与强化学习</div>
+            <div class="section-sub">除了"带标签学"，机器还有两种很不一样的学法。</div>
+          </div>
+          ${teacherNote('对比是重点：监督学习像"做题对答案"；无监督学习像"没答案，自己找规律归类"；强化学习像"玩游戏，赢了加分输了扣分，慢慢变强"。三者目标都是学规律，但给机器的"信号"不同。')}
+          <div class="judge-row">${btns}</div>
+          <div class="term-box" style="border-left-color:${activeLearn===2?'#f59e0b':'#9333ea'};background:${activeLearn===2?'#fff7ed':'#faf5ff'};">
+            <div class="term-head"><span class="tag" style="background:${activeLearn===2?'#f59e0b':'#9333ea'};">${t.n}</span></div>
+            <div style="line-height:1.9;">${t.d}</div>
+          </div>
+          <div class="scenario"><h3>📌 教材要点</h3><p>强化学习（Reinforcement Learning）中，学习系统根据从环境获得的<strong>反馈信号（奖励/惩罚）</strong>调整自身参数，以达到目标的最佳动作。计算机领域第一个强化学习问题，就是利用奖惩手段学习<strong>迷宫策略</strong>。</p></div>
+        </div>`;
+    }
+
+    function renderStep4(){
+      const d = overfitData(modelComplexity);
+      const bar = (v,color)=>`<div style="height:26px;background:${color};width:${v}%;border-radius:8px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:#fff;font-weight:800;font-size:13px;min-width:42px;transition:.2s ease;">${v}%</div>`;
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">训练与测试（过拟合初探）</div>
+            <div class="section-sub">模型在"练习题"上满分，不代表在"考试"上也好——这就是过拟合。</div>
+          </div>
+          ${teacherNote('过拟合是机器学习最经典也最容易被忽略的坑。用"死记硬背的学霸"类比：训练集=做过的原题（背下来当然对），测试集=没见过的新题（不会做）。模型"学太死"、把噪声也当规律，就是过拟合。本节只做概念引入。')}
+          <div class="slider-box" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+              <div style="font-weight:800;">模型复杂度 = <span id="cVal" style="color:#0d9488;font-family:Consolas,monospace;">${modelComplexity}</span></div>
+            </div>
+            <input id="complexityRange" type="range" min="1" max="10" value="${modelComplexity}" style="width:100%;accent-color:#0d9488;" />
+            <div class="rule-box" style="background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:12px 14px;color:#475569;line-height:1.7;margin-top:12px;">拖动滑块改变模型"复杂度"（可以理解为曲线弯折程度）。观察：训练集准确率持续走高，但测试集准确率在"适中"时最高，过复杂反而下降——那就是过拟合。</div>
+          </div>
+          <div class="grid-2">
+            <div class="concept c-green" style="text-align:left;"><div class="big" style="font-size:16px;">训练集准确率</div><div class="small">${bar(d.train,'#16a34a')}</div></div>
+            <div class="concept c-red" style="text-align:left;"><div class="big" style="font-size:16px;">测试集准确率</div><div class="small">${bar(d.test,'#dc2626')}</div></div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">⚠️ 过拟合（Overfitting）</div>
+            <div class="q"><strong style="color:#34d399;">概念</strong><span>模型把训练数据中的偶然噪声也当成了规律，"学太死"，导致训练集表现极好、测试集（新数据）表现很差。解决办法之一：用独立的测试集评估，并控制模型复杂度。</span></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep5(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">通识要点</div>
+            <div class="section-sub">把"机器学习原理与分类"归纳成三句话。</div>
+          </div>
+          ${teacherNote('总结回扣引入时的矛盾：FlappyBird 里"自己越飞越好"的两组，靠的就是机器学习——从数据里自动找规律，而不是人写死规则。鼓励用一句话说清三类学习的区别。')}
+          <div class="stack">
+            <div class="summary-item" style="border-left-color:#0d9488;background:#f0fdfa;">
+              <div class="summary-num" style="background:#0d9488;">①</div>
+              <div><strong>机器学习 = 从数据中自动学习规律</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">它区别于"显式编程"：不是人写死规则，而是给数据，让机器自己确定模型（函数）的参数。训练=用数据确定参数，预测=代入新数据求值。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#16a34a;background:#f0fdf4;">
+              <div class="summary-num" style="background:#16a34a;">②</div>
+              <div><strong>三大学习类型：监督 / 无监督 / 强化</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">监督学习用<strong>带标签</strong>样本训练（如分类）；无监督学习对<strong>无标签</strong>数据自行聚类；强化学习靠<strong>试错+奖励</strong>不断调整策略。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#dc2626;background:#fef2f2;">
+              <div class="summary-num" style="background:#dc2626;">③</div>
+              <div><strong>用训练集学、用测试集验，警惕过拟合</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">训练集用来学参数，测试集（新数据）用来检验泛化能力。若模型"学太死"、记住噪声，就会<strong>过拟合</strong>：训练好、测试差。</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 延伸思考</div>
+            <div class="q"><strong style="color:#34d399;">Q1</strong><span>生活中哪些 App 用到了"监督学习"？举一个你熟悉的例子。</span></div>
+            <div class="q"><strong style="color:#34d399;">Q2</strong><span>如果数据完全没有标签，还有办法让机器"学"吗？对应哪类学习？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q3</strong><span>为什么"考试题"（测试集）不能和"练习题"（训练集）是同一批？</span></div>
+          </div>
+          <div class="congrats">
+            <div style="font-size:30px;">🎉</div>
+            <div style="font-weight:900;color:#064e3b;margin-top:4px;">恭喜完成本节课！</div>
+            <div style="margin-top:6px;color:#0f766e;">你已理解：机器学习的定义、三大学习类型，以及训练/测试与过拟合</div>
+            <div class="footer-tools"><button class="btn" id="restartBtn">重新学习</button><button class="btn" id="goBoundaryBtn">回到边界演示</button></div>
+          </div>
+        </div>`;
+    }
+
+    function renderPages(){
+      document.getElementById('page-0').innerHTML = renderStep0();
+      document.getElementById('page-1').innerHTML = renderStep1();
+      document.getElementById('page-2').innerHTML = renderStep2();
+      document.getElementById('page-3').innerHTML = renderStep3();
+      document.getElementById('page-4').innerHTML = renderStep4();
+      document.getElementById('page-5').innerHTML = renderStep5();
+
+      const boundaryRange = document.getElementById('boundaryRange');
+      if(boundaryRange) boundaryRange.addEventListener('input', e=>{ boundaryThreshold = Number(e.target.value); const v=document.getElementById('bVal'); if(v) v.textContent = boundaryThreshold; renderPages(); syncStepVisibility(); });
+
+      document.querySelectorAll('[data-q1]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{ const i=Number(btn.dataset.q1); if(quizDone1.has(i)) quizDone1.delete(i); else quizDone1.add(i); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-learn]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{ activeLearn = Number(btn.dataset.learn); renderPages(); syncStepVisibility(); });
+      });
+      const complexityRange = document.getElementById('complexityRange');
+      if(complexityRange) complexityRange.addEventListener('input', e=>{ modelComplexity = Number(e.target.value); const v=document.getElementById('cVal'); if(v) v.textContent = modelComplexity; renderPages(); syncStepVisibility(); });
+
+      const restartBtn = document.getElementById('restartBtn');
+      if(restartBtn) restartBtn.addEventListener('click', ()=>{ currentStep=0; updateUI(); });
+      const goBoundaryBtn = document.getElementById('goBoundaryBtn');
+      if(goBoundaryBtn) goBoundaryBtn.addEventListener('click', ()=>{ currentStep=1; updateUI(); });
+    }
+
+    function syncStepVisibility(){
+      document.querySelectorAll('.page').forEach((page,i)=> page.classList.toggle('active', i===currentStep));
+    }
+    function updateUI(){
+      renderNav(); renderPages(); syncStepVisibility();
+      const step = STEPS[currentStep];
+      document.getElementById('topIcon').textContent = step.icon;
+      document.getElementById('topMeta1').textContent = `第 ${currentStep+1} 步 / 共 ${STEPS.length} 步`;
+      document.getElementById('topMeta2').textContent = step.title;
+      document.getElementById('progressInner').style.width = `${((currentStep+1)/STEPS.length)*100}%`;
+      document.getElementById('progressVal').textContent = `${currentStep+1} / ${STEPS.length}`;
+      document.getElementById('prevBtn').disabled = currentStep===0;
+      document.getElementById('nextBtn').disabled = currentStep===STEPS.length-1;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    document.getElementById('prevBtn').addEventListener('click',()=>{ if(currentStep>0){ currentStep-=1; updateUI(); } });
+    document.getElementById('nextBtn').addEventListener('click',()=>{ if(currentStep<STEPS.length-1){ currentStep+=1; updateUI(); } });
+    updateUI();
+  </script>
+</body>
+</html>

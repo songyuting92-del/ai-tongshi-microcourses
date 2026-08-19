@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI实验室-状态空间表示-离线版</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --nav1: #0f3d2e; --nav2: #064e3b;
+      --orange: #f59e0b; --green: #16a34a; --red: #dc2626; --purple: #9333ea; --teal: #0d9488;
+      --yellow-bg: #fef3c7; --yellow-border: #fcd34d;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: linear-gradient(180deg, var(--nav1), var(--nav2)); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .logo { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .logo .small { font-size: 12px; letter-spacing: .18em; color: #6ee7b7; font-weight: 700; }
+    .logo .title { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .logo .sub { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.55; }
+    .nav { padding: 14px; display: grid; gap: 8px; }
+    .nav-btn { border: 0; background: transparent; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px; border-radius: 14px; cursor: pointer; transition: .2s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.95); }
+    .nav-btn.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .nav-btn .icon { width: 28px; text-align: center; font-size: 20px; }
+    .nav-btn .meta { flex: 1; }
+    .nav-btn .step-no { font-size: 11px; opacity: .7; }
+    .nav-btn .label { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .nav-btn .pill { width: 5px; height: 24px; border-radius: 999px; background: #34d399; display: none; }
+    .nav-btn.active .pill { display: block; }
+    .progress-wrap { margin-top: auto; padding: 18px 20px 22px; border-top: 1px solid rgba(255,255,255,.12); }
+    .progress-wrap .txt { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #34d399; width: 0; transition: .35s ease; }
+    .progress-val { text-align: right; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar .step-icon { font-size: 28px; }
+    .topbar .meta1 { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .topbar .meta2 { font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: #475569; padding: 9px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #0f766e; }
+    .content { padding: 24px; overflow: auto; flex: 1; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    h1, h2, h3, p { margin: 0; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .section-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 14px; }
+    .teacher-note { background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: #854d0e; border-radius: 16px; padding: 14px 16px; line-height: 1.8; position: relative; box-shadow: 0 8px 20px rgba(217, 119, 6, .08); }
+    .teacher-note::before { content: "逐字稿·教师提示"; display: inline-block; font-size: 12px; font-weight: 800; color: white; background: #f59e0b; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .hero { min-height: 220px; border-radius: 22px; overflow: hidden; position: relative; display: flex; align-items: end; background: linear-gradient(135deg, rgba(13,148,136,.30), rgba(15,23,42,.6)), radial-gradient(circle at 20% 20%, rgba(52,211,153,.45), transparent 30%), radial-gradient(circle at 85% 20%, rgba(56,189,248,.32), transparent 28%), linear-gradient(135deg, #0f3d2e, #0f172a); }
+    .hero-inner { position: relative; z-index: 1; padding: 24px; color: white; }
+    .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: .18em; color: #6ee7b7; }
+    .hero h1 { margin-top: 6px; font-size: 34px; font-weight: 900; }
+    .hero p { margin-top: 8px; color: rgba(255,255,255,.82); }
+    .scenario { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px; line-height: 1.8; }
+    .scenario h3 { font-size: 18px; color: #1e3a8a; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .concept { border-radius: 16px; padding: 16px; border: 1px solid; text-align: center; }
+    .concept .big { font-size: 24px; font-weight: 900; }
+    .concept .small { font-size: 13px; margin-top: 6px; opacity: .82; }
+    .c-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .c-orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .c-purple { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .c-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .c-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+    .c-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .term-box { border-radius: 18px; padding: 18px; border-left: 5px solid; line-height: 1.8; background: #fff; }
+    .term-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { color: white; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .dark-box { background: #0f172a; color: white; border-radius: 18px; padding: 18px; }
+    .dark-box .q { display: flex; gap: 10px; margin-top: 10px; color: #cbd5e1; line-height: 1.7; }
+    .congrats { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 16px; padding: 18px; text-align: center; }
+    .footer-tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+    .judge-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; color: #475569; }
+    .mini-btn.yes { border-color: #34d399; color: #047857; }
+    .mini-btn.no { border-color: #fca5a5; color: #b91c1c; }
+    .reveal { font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-top: 8px; line-height: 1.7; }
+    .reveal.ok { background: #dcfce7; color: #166534; }
+    .reveal.no { background: #fee2e2; color: #991b1b; }
+    .summary-item { border-left: 4px solid; border-radius: 0 16px 16px 0; padding: 16px; display: flex; gap: 12px; align-items: flex-start; background:#fff; }
+    .summary-num { width: 34px; height: 34px; border-radius: 999px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    .eight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 270px; }
+    .eight-cell { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; border-radius: 12px; background: #ecfeff; border: 2px solid #99f6e4; color: #0f766e; }
+    .eight-cell.blank { background: #0f172a; color: transparent; border-color: #0f172a; }
+    .eight-cell.moved { background: #fef9c3; border-color: #facc15; }
+    .hanoi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .hanoi-cell { border:1px solid var(--border); border-radius:12px; padding:10px; background:#f8fafc; cursor:pointer; text-align:center; }
+    .hanoi-cell.sel { border-color:#0d9488; background:#f0fdfa; box-shadow:0 6px 16px rgba(13,148,136,.15); }
+    .hanoi-cell .coord { font-weight:900; color:#0f766e; font-size:16px; }
+    .hanoi-cell .viz { display:flex; gap:4px; justify-content:center; align-items:flex-end; height:46px; margin-top:8px; }
+    .hanoi-cell .bar { width:14px; border-radius:4px 4px 0 0; }
+    .toggle-box { width:90px; height:90px; border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:40px; margin:0 auto; transition:.2s; }
+    @media (max-width: 900px) { .app { display: block; } .sidebar { width: 100%; } .main { min-height: 0; } .topbar { padding: 12px 14px; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions .btn { flex: 1; } .content { padding: 14px; } .grid-3, .grid-2 { grid-template-columns: 1fr; } .nav { grid-template-columns: repeat(2, 1fr); } .nav-btn { min-height: 72px; } }
+    @media (max-width: 560px) { .nav { grid-template-columns: 1fr; } .hero h1 { font-size: 28px; } .section-title { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="small">AI 实验室</div>
+        <div class="title">状态空间表示</div>
+        <div class="sub">离线教学版网页<br>双击即可打开使用</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="progress-wrap">
+        <div class="txt">学习进度</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
+        <div class="progress-val" id="progressVal">1 / 6</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="step-icon" id="topIcon">🧩</div>
+          <div>
+            <div class="meta1" id="topMeta1">第 1 步 / 共 6 步</div>
+            <div class="meta2" id="topMeta2">问题引入</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn">← 上一步</button>
+          <button class="btn primary" id="nextBtn">下一步 →</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="container">
+          <section class="page active" id="page-0"></section>
+          <section class="page" id="page-1"></section>
+          <section class="page" id="page-2"></section>
+          <section class="page" id="page-3"></section>
+          <section class="page" id="page-4"></section>
+          <section class="page" id="page-5"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id:0, label:"引入", icon:"🧩", title:"问题引入" },
+      { id:1, label:"状态与操作", icon:"🔄", title:"状态与操作" },
+      { id:2, label:"状态空间图", icon:"🕸️", title:"状态空间图" },
+      { id:3, label:"经典问题", icon:"♟️", title:"经典问题（八数码·汉诺塔）" },
+      { id:4, label:"小结", icon:"📝", title:"本节小结" },
+      { id:5, label:"总结", icon:"✅", title:"通识要点" }
+    ];
+    let currentStep = 0;
+    let toggleState = '关';
+    let hanoiSel = -1;
+    let eightState = [1,2,3,4,5,6,7,8,0];
+    let eightBlank = 8;
+    let eightMoves = 0;
+    let eightLast = -1;
+
+    function teacherNote(text){ return `<div class="teacher-note">${text}</div>`; }
+
+    // 二阶汉诺塔的 9 种状态（a=金片A所在针号，b=金片B所在针号）
+    const HANOI = [
+      { a:1, b:1 }, { a:2, b:1 }, { a:3, b:1 },
+      { a:1, b:2 }, { a:2, b:2 }, { a:3, b:2 },
+      { a:1, b:3 }, { a:2, b:3 }, { a:3, b:3 }
+    ];
+
+    function renderNav(){
+      const nav=document.getElementById('nav');
+      nav.innerHTML = STEPS.map(step=>`
+        <button class="nav-btn ${step.id===currentStep?'active':''}" data-step="${step.id}">
+          <div class="icon">${step.icon}</div>
+          <div class="meta"><div class="step-no">第 ${step.id+1} 步</div><div class="label">${step.label}</div></div>
+          <div class="pill"></div>
+        </button>`).join('');
+      nav.querySelectorAll('.nav-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{ currentStep=Number(btn.dataset.step); updateUI(); });
+      });
+    }
+
+    function renderStep0(){
+      return `
+        <div class="stack">
+          <div class="hero">
+            <div class="hero-inner">
+              <div class="kicker">人工智能实验室 · 知识的状态—过程表示</div>
+              <h1>状态空间表示</h1>
+              <p>从"初始局面"到"目标局面"，中间只差一串有序的操作——这就是状态空间。</p>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>💬 真实场景</h3>
+            <p>印度传说里，僧侣要把 64 片金片从一根宝石针移到另一根，规则是"一次一片、小片必须压在大片上"。这看似麻烦，其实可以精确描述：每一步盘面是一个"状态"，移动一片是一个"操作"。</p>
+            <p style="margin-top:8px;"><strong>请你想一想：怎么用"状态"和"操作"把这个问题讲清楚，又怎么知道"走哪几步"就算解出来了？</strong></p>
+            <p style="margin-top:8px; color:#475569;">本节我们沿着"状态与操作 → 状态空间图 → 八数码·汉诺塔等经典问题"一路看下去。</p>
+          </div>
+          ${teacherNote('用"汉诺塔传说"制造悬念，先不急着给定义。强调核心直觉：任何问题都能拆成"我现在在哪(状态) + 我能怎么动(操作) + 我要去哪(目标)"。后面再用二阶汉诺塔把这套语言做实。')}
+          <div class="grid-3">
+            <div class="concept c-teal"><div class="big">状态</div><div class="small">问题某刻的状况</div></div>
+            <div class="concept c-orange"><div class="big">操作</div><div class="small">状态间的变换</div></div>
+            <div class="concept c-purple"><div class="big">状态空间</div><div class="small">(S, F, G)</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep1(){
+      const on = toggleState==='开';
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">状态与操作</div>
+            <div class="section-sub">先从一个极简例子，体会"状态"和"操作"两个词。</div>
+          </div>
+          ${teacherNote('教材把"状态"定义为问题求解过程中每一步的状况 Sk=(Sk0,Sk1,…)；"操作"是把问题从一种状态变换为另一种状态的手段。求解就是从某个初始状态出发，每次用一次操作，递增建立操作序列，直到目标状态；这个操作序列就是解。先用台灯这种一状态一操作的例子把抽象概念落地。')}
+          <div class="term-box" style="border-left-color:#0d9488; background:#f0fdfa;">
+            <div class="term-head"><span class="tag" style="background:#0d9488;">形式化描述</span></div>
+            <div style="line-height:1.9;font-size:14px;color:#475569;">
+              <strong>状态(state)</strong>：问题在某一时刻的状况。<br>
+              <strong>操作(operator)</strong>：把状态变换为另一状态的手段。<br>
+              <strong>状态空间</strong>：用三元组 <code>(S, F, G)</code> 表示——S 为初始状态集合，F 为操作集合，G 为目标状态集合。
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:10px;">💡 小演示：台灯的"状态—操作"</div>
+            <div class="toggle-box" style="background:${on?'#fef08a':'#e2e8f0'};color:${on?'#ca8a04':'#94a3b8'};">${on?'💡':'🔌'}</div>
+            <div style="text-align:center;margin-top:10px;font-weight:800;color:#0f766e;">当前状态：${toggleState}</div>
+            <div style="text-align:center;color:#64748b;font-size:13px;margin-top:4px;">可使用的操作：按开关（在“开/关”之间切换）</div>
+            <div class="footer-tools" style="justify-content:center;">
+              <button class="btn primary" data-tog="flip">🔘 按开关（操作）</button>
+              <button class="btn" data-tog="reset">♻️ 回到“关”</button>
+            </div>
+          </div>
+          <div class="scenario"><h3>🧩 想一想</h3><p>台灯只有 2 个状态、1 种操作。如果把"状态数"和"操作数"都放大，所有状态和操作凑在一起，就构成了这个世界的<strong>状态空间</strong>。汉诺塔、八数码都是这样被描述的。</p></div>
+        </div>`;
+    }
+
+    function renderStep2(){
+      const cells = HANOI.map((s,i)=>{
+        const isInit = (i===0);
+        const isGoal = (i===4 || i===8);
+        const sel = (hanoiSel===i);
+        const barA = `<div class="bar" style="height:${s.a*14}px;background:#0d9488;"></div>`;
+        const barB = `<div class="bar" style="height:${s.b*14}px;background:#f59e0b;"></div>`;
+        return `<div class="hanoi-cell ${sel?'sel':''}" data-h="${i}">
+          <div class="coord">(${s.a}, ${s.b})</div>
+          <div class="viz">${barA}${barB}</div>
+          <div style="font-size:11px;margin-top:6px;color:${isInit?'#047857':isGoal?'#b45309':'#94a3b8'};font-weight:700;">${isInit?'★ 初始':isGoal?'🎯 目标':''}</div>
+        </div>`;
+      }).join('');
+      const detail = hanoiSel<0 ? '<div style="color:#94a3b8;font-size:13px;">点击上方任意状态，查看它的含义。</div>'
+        : (()=>{ const s=HANOI[hanoiSel]; const isInit=(hanoiSel===0); const isGoal=(hanoiSel===4||hanoiSel===8);
+          return `<div style="font-size:14px;line-height:1.8;color:#475569;">
+            状态 <strong>(${s.a}, ${s.b})</strong>：金片 A 在 ${s.a} 号针，金片 B 在 ${s.b} 号针。
+            ${isInit?'<br>这是<strong>初始状态</strong> S0=(1,1)。':''}
+            ${isGoal?'<br>这是<strong>目标状态</strong>之一（(2,2) 或 (3,3)）。':''}
+            ${!isInit&&!isGoal?'<br>这是一个普通的中间状态。':''}
+          </div>`; })();
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">状态空间图</div>
+            <div class="section-sub">二阶汉诺塔共有 9 种状态，点击查看；它们加上 12 种操作就构成状态空间。</div>
+          </div>
+          ${teacherNote('教材用二阶汉诺塔（只有 A、B 两片）讲状态空间图：金片 A、B 各可在 1/2/3 号针上，共 3×3=9 种状态。状态空间用有向图表示——节点是状态，有向边是操作。从初始节点 (1,1) 到目标节点 (2,2) 或 (3,3) 的任意一条路径都是解；最短路径长度为 3（如 A(1,3)、B(1,2)、A(3,2) 到达 (2,2)）。')}
+          <div class="hanoi-grid">${cells}</div>
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:8px;">🔎 选中状态详情</div>
+            ${detail}
+          </div>
+          <div class="term-box" style="border-left-color:#0d9488; background:#f0fdfa;">
+            <div class="term-head"><span class="tag" style="background:#0d9488;">状态空间 (S, F, G)</span></div>
+            <div style="line-height:1.9;font-size:14px;color:#475569;">
+              <strong>S</strong>：所有初始状态的集合（本例起点 (1,1)）。<br>
+              <strong>F</strong>：操作的集合（本例共 12 种移动，如 A(1,3) 表示把金片 A 从 1 号针移到 3 号针）。<br>
+              <strong>G</strong>：目标状态的集合（(2,2) 与 (3,3)）。
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep3(){
+      const goal = [1,2,3,4,5,6,7,8,0];
+      const solved = eightState.every((v,i)=>v===goal[i]);
+      const cells = eightState.map((v,i)=>{
+        const isBlank = (v===0);
+        const moved = (i===eightLast);
+        return `<div class="eight-cell ${isBlank?'blank':''} ${moved?'moved':''}">${isBlank?'':v}</div>`;
+      }).join('');
+      const goalCells = goal.map(v=>`<div class="eight-cell ${v===0?'blank':''}">${v===0?'':v}</div>`).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">经典问题：八数码一步移动</div>
+            <div class="section-sub">点击方向按钮，让"空格"移动一步，观察状态如何被操作改变。</div>
+          </div>
+          ${teacherNote('把状态空间方法用在"八数码"（3×3 方格、8 个数字加 1 个空格）上：每个棋盘摆法是一个状态，把空格与相邻数字对调是一种操作。求解就是从初始摆法经若干次移动到达目标摆法。下面让学生亲手点几下，体会"状态被操作改变"——这就是状态空间的核心。')}
+          <div class="grid-2">
+            <div class="card">
+              <div style="font-weight:800;margin-bottom:10px;">🎯 当前状态（点了 ${eightMoves} 步）</div>
+              <div class="eight-grid">${cells}</div>
+              <div class="footer-tools" style="margin-top:14px;">
+                <button class="btn" data-eight="up">⬆️ 上移空格</button>
+                <button class="btn" data-eight="down">⬇️ 下移空格</button>
+                <button class="btn" data-eight="left">⬅️ 左移空格</button>
+                <button class="btn" data-eight="right">➡️ 右移空格</button>
+              </div>
+              <div class="footer-tools">
+                <button class="btn" data-eight="shuffle">🎲 随机打乱</button>
+                <button class="btn" data-eight="reset">♻️ 重置</button>
+              </div>
+              ${solved?'<div class="reveal ok" style="margin-top:10px;">🎉 已到达目标状态！操作序列就是这条路径，也就是本问题的一个解。</div>':''}
+            </div>
+            <div class="card">
+              <div style="font-weight:800;margin-bottom:10px;">🏁 目标状态</div>
+              <div class="eight-grid">${goalCells}</div>
+              <div style="margin-top:14px;color:#64748b;font-size:13px;line-height:1.8;">把当前状态变成目标状态所需的"一连串操作"，就是该八数码问题的一个<strong>解</strong>。全部可能摆法 + 全部合法移动，共同组成它的<strong>状态空间</strong>。</div>
+            </div>
+          </div>
+          <div class="term-box" style="border-left-color:#f59e0b; background:#fffbeb;">
+            <div class="term-head"><span class="tag" style="background:#f59e0b;">其它经典问题</span></div>
+            <div style="line-height:1.9;font-size:14px;color:#475569;">
+              <strong>汉诺塔</strong>：把 N 片金片从一根针移到另一根（小片压大片）。状态=(各片所在针号)，操作=移动一片。<br>
+              <strong>传教士与野人</strong>：三人过河，约束是任一岸野人数不得多于传教士数。状态=(两岸人数)，操作=一次渡河。
+            </div>
+          </div>
+          <div class="scenario"><h3>🧩 课堂小活动</h3><p>对照八数码，说说"状态"和"操作"分别是什么？若要把空格从右下角移到左上角，最少需要几步操作？</p></div>
+        </div>`;
+    }
+
+    function renderStep4(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">本节小结</div>
+            <div class="section-sub">用四句话回顾状态空间方法的关键。</div>
+          </div>
+          ${teacherNote('小结回扣三个关键词：状态、操作、状态空间（S,F,G）。提醒学生：状态空间方法属于教材说的"状态—过程表示"，它模拟的是人类"先描述问题状态、再经过状态转换求解"的思维方式。八数码/汉诺塔都可套用同一套语言。')}
+          <div class="grid-2">
+            <div class="concept c-teal"><div class="big">① 状态</div><div class="small">问题某时刻的全部状况 Sk</div></div>
+            <div class="concept c-orange"><div class="big">② 操作</div><div class="small">把状态变为另一状态的手段</div></div>
+            <div class="concept c-purple"><div class="big">③ 状态空间</div><div class="small">(S, F, G) 三元组</div></div>
+            <div class="concept c-blue"><div class="big">④ 解</div><div class="small">从初始到目标的操作序列</div></div>
+          </div>
+          <div class="term-box" style="border-left-color:#0d9488; background:#f0fdfa;">
+            <div class="term-head"><span class="tag" style="background:#0d9488;">解题套路</span></div>
+            <div style="line-height:1.9;font-size:14px;color:#475569;">① 选状态与操作的形式化描述 → ② 从初始状态出发 → ③ 每次用一个操作，逐步建立操作序列 → ④ 到达目标状态。该操作序列即为解。把每个状态画成节点、操作画成有向边，就得到<strong>状态空间图</strong>，图上的任意一条从初态到目标的路径都是解。</div>
+          </div>
+          <div class="scenario"><h3>🤔 易错提醒</h3><p>"状态"描述的是"状况"本身，不是"动作"；"操作"改变状态，但必须合法（如汉诺塔小片必须压在大片上、八数码只能与相邻格交换）。</p></div>
+        </div>`;
+    }
+
+    function renderStep5(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">通识要点</div>
+            <div class="section-sub">把"状态空间表示"归纳成三句话。</div>
+          </div>
+          ${teacherNote('总结回扣引入的悬念：汉诺塔"麻烦"是因为状态多，但每步都可以被"状态+操作"精确描述。鼓励学生用自己的话解释：什么是解、状态空间图上的路径意味着什么。')}
+          <div class="stack">
+            <div class="summary-item" style="border-left-color:#0d9488; background:#f0fdfa;">
+              <div class="summary-num" style="background:#0d9488;">①</div>
+              <div><strong>状态 + 操作 = 描述问题的基本语言</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">状态是问题某时刻的状况，操作是把状态变为另一状态的手段；二者配合即可一步步推进问题求解。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#f59e0b; background:#fff7ed;">
+              <div class="summary-num" style="background:#f59e0b;">②</div>
+              <div><strong>状态空间用 (S, F, G) 三元组表示</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">S 初始状态集合、F 操作集合、G 目标状态集合。求解 = 从初态经一系列操作到达目标态，操作序列即解。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#9333ea; background:#faf5ff;">
+              <div class="summary-num" style="background:#9333ea;">③</div>
+              <div><strong>状态空间图把"解"变成图上一条路径</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">八数码、汉诺塔、传教士与野人都能如此建模；节点是状态、有向边是操作，从初态到目标的任意路径都是解（如二阶汉诺塔最短解长度为 3）。</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 延伸思考</div>
+            <div class="q"><strong style="color:#34d399;">Q1</strong><span>八数码的"状态空间"有多大？如果盲目搜索所有路径，会发生什么？（提示：组合爆炸）</span></div>
+            <div class="q"><strong style="color:#34d399;">Q2</strong><span>同样是"状态—过程表示"，状态空间方法和下一节的"问题归约方法（与/或树）"思路有何不同？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q3</strong><span>生活里还有哪些事可以看成"初始状态→操作序列→目标状态"？比如做菜、出行规划？</span></div>
+          </div>
+          <div class="congrats">
+            <div style="font-size:30px;">🎉</div>
+            <div style="font-weight:900;color:#064e3b;margin-top:4px;">恭喜完成本节课！</div>
+            <div style="margin-top:6px;color:#0f766e;">你已理解：状态与操作、状态空间 (S,F,G)、以及用状态空间描述经典问题</div>
+            <div class="footer-tools"><button class="btn" id="restartBtn">重新学习</button><button class="btn" id="backInteractBtn">回到八数码</button></div>
+          </div>
+        </div>`;
+    }
+
+    function renderPages(){
+      document.getElementById('page-0').innerHTML = renderStep0();
+      document.getElementById('page-1').innerHTML = renderStep1();
+      document.getElementById('page-2').innerHTML = renderStep2();
+      document.getElementById('page-3').innerHTML = renderStep3();
+      document.getElementById('page-4').innerHTML = renderStep4();
+      document.getElementById('page-5').innerHTML = renderStep5();
+
+      document.querySelectorAll('[data-tog]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const act = btn.dataset.tog;
+          if(act==='flip'){ toggleState = (toggleState==='开')?'关':'开'; }
+          else if(act==='reset'){ toggleState = '关'; }
+          renderPages(); syncStepVisibility();
+        });
+      });
+      document.querySelectorAll('[data-h]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ hanoiSel = Number(btn.dataset.h); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-eight]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const act = btn.dataset.eight;
+          if(act==='reset'){ eightState=[1,2,3,4,5,6,7,8,0]; eightBlank=8; eightMoves=0; eightLast=-1; }
+          else if(act==='shuffle'){
+            let b=8; const st=[1,2,3,4,5,6,7,8,0];
+            for(let k=0;k<25;k++){
+              const opts=[];
+              if(b>=3) opts.push(b-3);
+              if(b<=5) opts.push(b+3);
+              if(b%3!==0) opts.push(b-1);
+              if(b%3!==2) opts.push(b+1);
+              const t=opts[Math.floor(Math.random()*opts.length)];
+              [st[b],st[t]]=[st[t],st[b]]; b=t;
+            }
+            eightState=st; eightBlank=b; eightMoves=eightMoves; eightLast=-1;
+          } else {
+            let target=-1;
+            if(act==='up' && eightBlank>=3) target=eightBlank-3;
+            if(act==='down' && eightBlank<=5) target=eightBlank+3;
+            if(act==='left' && eightBlank%3!==0) target=eightBlank-1;
+            if(act==='right' && eightBlank%3!==2) target=eightBlank+1;
+            if(target>=0){
+              [eightState[eightBlank],eightState[target]]=[eightState[target],eightState[eightBlank]];
+              eightLast=eightBlank; eightBlank=target; eightMoves+=1;
+            }
+          }
+          renderPages(); syncStepVisibility();
+        });
+      });
+      const restartBtn = document.getElementById('restartBtn');
+      if(restartBtn) restartBtn.addEventListener('click',()=>{ currentStep=0; updateUI(); });
+      const backInteractBtn = document.getElementById('backInteractBtn');
+      if(backInteractBtn) backInteractBtn.addEventListener('click',()=>{ currentStep=3; updateUI(); });
+    }
+
+    function syncStepVisibility(){
+      document.querySelectorAll('.page').forEach((page,i)=> page.classList.toggle('active', i===currentStep));
+    }
+    function updateUI(){
+      renderNav(); renderPages(); syncStepVisibility();
+      const step = STEPS[currentStep];
+      document.getElementById('topIcon').textContent = step.icon;
+      document.getElementById('topMeta1').textContent = `第 ${currentStep+1} 步 / 共 ${STEPS.length} 步`;
+      document.getElementById('topMeta2').textContent = step.title;
+      document.getElementById('progressInner').style.width = `${((currentStep+1)/STEPS.length)*100}%`;
+      document.getElementById('progressVal').textContent = `${currentStep+1} / ${STEPS.length}`;
+      document.getElementById('prevBtn').disabled = currentStep===0;
+      document.getElementById('nextBtn').disabled = currentStep===STEPS.length-1;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    document.getElementById('prevBtn').addEventListener('click',()=>{ if(currentStep>0){ currentStep-=1; updateUI(); } });
+    document.getElementById('nextBtn').addEventListener('click',()=>{ if(currentStep<STEPS.length-1){ currentStep+=1; updateUI(); } });
+    updateUI();
+  </script>
+</body>
+</html>

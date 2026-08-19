@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI实验室-OCR与机器视觉-离线版</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --nav1: #0f3d2e; --nav2: #064e3b;
+      --orange: #f59e0b; --green: #16a34a; --red: #dc2626; --purple: #9333ea; --teal: #0d9488;
+      --yellow-bg: #fef3c7; --yellow-border: #fcd34d;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: linear-gradient(180deg, var(--nav1), var(--nav2)); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .logo { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .logo .small { font-size: 12px; letter-spacing: .18em; color: #6ee7b7; font-weight: 700; }
+    .logo .title { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .logo .sub { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.55; }
+    .nav { padding: 14px; display: grid; gap: 8px; }
+    .nav-btn { border: 0; background: transparent; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px; border-radius: 14px; cursor: pointer; transition: .2s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.95); }
+    .nav-btn.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .nav-btn .icon { width: 28px; text-align: center; font-size: 20px; }
+    .nav-btn .meta { flex: 1; }
+    .nav-btn .step-no { font-size: 11px; opacity: .7; }
+    .nav-btn .label { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .nav-btn .pill { width: 5px; height: 24px; border-radius: 999px; background: #34d399; display: none; }
+    .nav-btn.active .pill { display: block; }
+    .progress-wrap { margin-top: auto; padding: 18px 20px 22px; border-top: 1px solid rgba(255,255,255,.12); }
+    .progress-wrap .txt { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #34d399; width: 0; transition: .35s ease; }
+    .progress-val { text-align: right; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar .step-icon { font-size: 28px; }
+    .topbar .meta1 { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .topbar .meta2 { font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: #475569; padding: 9px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #0f766e; }
+    .content { padding: 24px; overflow: auto; flex: 1; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    h1, h2, h3, p { margin: 0; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .section-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 14px; }
+    .teacher-note { background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: #854d0e; border-radius: 16px; padding: 14px 16px; line-height: 1.8; position: relative; box-shadow: 0 8px 20px rgba(217, 119, 6, .08); }
+    .teacher-note::before { content: "逐字稿·教师提示"; display: inline-block; font-size: 12px; font-weight: 800; color: white; background: #f59e0b; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .hero { min-height: 220px; border-radius: 22px; overflow: hidden; position: relative; display: flex; align-items: end; background: linear-gradient(135deg, rgba(13,148,136,.30), rgba(15,23,42,.6)), radial-gradient(circle at 20% 20%, rgba(52,211,153,.45), transparent 30%), radial-gradient(circle at 85% 20%, rgba(56,189,248,.32), transparent 28%), linear-gradient(135deg, #0f3d2e, #0f172a); }
+    .hero-inner { position: relative; z-index: 1; padding: 24px; color: white; }
+    .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: .18em; color: #6ee7b7; }
+    .hero h1 { margin-top: 6px; font-size: 34px; font-weight: 900; }
+    .hero p { margin-top: 8px; color: rgba(255,255,255,.82); }
+    .scenario { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px; line-height: 1.8; }
+    .scenario h3 { font-size: 18px; color: #1e3a8a; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .concept { border-radius: 16px; padding: 16px; border: 1px solid; text-align: center; }
+    .concept .big { font-size: 24px; font-weight: 900; }
+    .concept .small { font-size: 13px; margin-top: 6px; opacity: .82; }
+    .c-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .c-orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .c-purple { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .c-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .c-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+    .c-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .term-box { border-radius: 18px; padding: 18px; border-left: 5px solid; line-height: 1.8; background: #fff; }
+    .term-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { color: white; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .dark-box { background: #0f172a; color: white; border-radius: 18px; padding: 18px; }
+    .dark-box .q { display: flex; gap: 10px; margin-top: 10px; color: #cbd5e1; line-height: 1.7; }
+    .congrats { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 16px; padding: 18px; text-align: center; }
+    .footer-tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+    .judge-row { display: flex; gap: 10px; align-items-center; flex-wrap: wrap; margin-top: 10px; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; color: #475569; }
+    .mini-btn.yes { border-color: #34d399; color: #047857; }
+    .mini-btn.no { border-color: #fca5a5; color: #b91c1c; }
+    .reveal { font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-top: 8px; line-height: 1.7; }
+    .reveal.ok { background: #dcfce7; color: #166534; }
+    .reveal.no { background: #fee2e2; color: #991b1b; }
+    .summary-item { border-left: 4px solid; border-radius: 0 16px 16px 0; padding: 16px; display: flex; gap: 12px; align-items: flex-start; background:#fff; }
+    .summary-num { width: 34px; height: 34px; border-radius: 999px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    .timeline { position: relative; border-left: 3px solid #cbd5e1; margin-left: 12px; padding-left: 18px; display: grid; gap: 10px; }
+    .timeline .dot { position: relative; }
+    .timeline .dot::before { content:""; position:absolute; left:-27px; top:6px; width:14px; height:14px; border-radius:999px; background:#0d9488; box-shadow:0 0 0 4px #ccfbf1; }
+    @media (max-width: 900px) { .app { display: block; } .sidebar { width: 100%; } .main { min-height: 0; } .topbar { padding: 12px 14px; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions .btn { flex: 1; } .content { padding: 14px; } .grid-3, .grid-2 { grid-template-columns: 1fr; } .nav { grid-template-columns: repeat(2, 1fr); } .nav-btn { min-height: 72px; } }
+    @media (max-width: 560px) { .nav { grid-template-columns: 1fr; } .hero h1 { font-size: 28px; } .section-title { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="small">AI 实验室</div>
+        <div class="title">OCR 与机器视觉</div>
+        <div class="sub">离线教学版网页<br>双击即可打开使用</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="progress-wrap">
+        <div class="txt">学习进度</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
+        <div class="progress-val" id="progressVal">1 / 6</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="step-icon" id="topIcon">📷</div>
+          <div>
+            <div class="meta1" id="topMeta1">第 1 步 / 共 6 步</div>
+            <div class="meta2" id="topMeta2">问题引入</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn">← 上一步</button>
+          <button class="btn primary" id="nextBtn">下一步 →</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="container">
+          <section class="page active" id="page-0"></section>
+          <section class="page" id="page-1"></section>
+          <section class="page" id="page-2"></section>
+          <section class="page" id="page-3"></section>
+          <section class="page" id="page-4"></section>
+          <section class="page" id="page-5"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id:0, label:"引入", icon:"📷", title:"问题引入" },
+      { id:1, label:"什么是OCR", icon:"🔍", title:"什么是 OCR" },
+      { id:2, label:"识别流程", icon:"🔄", title:"OCR 的技术路线" },
+      { id:3, label:"机器视觉应用", icon:"🏭", title:"机器视觉与典型应用" },
+      { id:4, label:"小实验", icon:"🧪", title:"手写数字识别小实验" },
+      { id:5, label:"总结", icon:"✅", title:"通识要点" }
+    ];
+    let currentStep = 0;
+    let pipeStage = 0;
+    let ocrqPick = {};
+    let appDone = new Set();
+    let labGrid = emptyGrid();
+    let labNoise = false;
+    let labResult = null;
+
+    function teacherNote(text){ return `<div class="teacher-note">${text}</div>`; }
+
+    // 5 列 × 7 行标准字形模板（用于"特征比对"演示）
+    const DIGITS = {
+      "0":["01110","10001","10001","10001","10001","10001","01110"],
+      "1":["00100","01100","00100","00100","00100","00100","01110"],
+      "2":["01110","10001","00001","00010","00100","01000","11111"],
+      "3":["11111","00010","00100","00010","00001","10001","01110"],
+      "4":["00010","00110","01010","10010","11111","00010","00010"],
+      "5":["11111","10000","11110","00001","00001","10001","01110"],
+      "6":["00110","01000","10000","11110","10001","10001","01110"],
+      "7":["11111","00001","00010","00100","01000","01000","01000"],
+      "8":["01110","10001","10001","01110","10001","10001","01110"],
+      "9":["01110","10001","10001","01111","00001","00010","01100"]
+    };
+
+    // 教材图 4.3.1 典型 OCR 技术路线（6 个环节）
+    const PIPE = [
+      { name:"输入图像", icon:"📷", desc:"用手机、扫描仪或摄像头获取含文字的图像。此时图像上常有噪点、偏灰、倾斜等成像问题。", note:"这是原始图像：黑色深浅代表灰度值，四周零散的浅灰格子就是噪点。" },
+      { name:"图像预处理", icon:"🧹", desc:"针对成像问题进行修正：几何变换（透视、扭曲、旋转）、畸变校正、去除模糊、图像增强、光线校正，并常做二值化（只留黑白）。", note:"噪点被去掉、对比度被拉开，笔画变得干净——这一步做得好，后面才好识别。" },
+      { name:"文字检测", icon:"🔲", desc:"检测文本所在的位置、范围和布局，包括版面分析与文字行检测，解决\"哪里有文字、范围有多大\"的问题。", note:"系统给每个字符框出一个边框（青色框），这就是检测结果。" },
+      { name:"文字校正", icon:"📐", desc:"把检测到的字符区域切分出来并摆正、归一化成统一大小，为识别做好准备；识别完成后还要再次核对校正。", note:"两个字符被切开并归一化到同样的 5×7 标准框内。" },
+      { name:"文本识别", icon:"🔠", desc:"在检测的基础上识别文本内容，把图像中的文本像素信息转化为文本字符信息。若识别内容来自词库称有词典识别，反之为无词典识别。", note:"把每个字符与标准字形做特征比对，取最像的那个作为结果。" },
+      { name:"文字输出", icon:"📄", desc:"输出可编辑、可检索、可计算的文本，交给后续程序使用（如统计、检索、批改）。", note:"图像终于变成了文本字符串，可以被复制、搜索和分析了。" }
+    ];
+
+    // 专用 OCR / 通用 OCR 判断
+    const OCRQ = [
+      { t:"识别身份证上的姓名与号码", ans:"专用", why:"身份证版面固定、字段已知，属于教材列举的专用 OCR 典型实例。" },
+      { t:"识别随手拍的一张街头招牌照片", ans:"通用", why:"应用场景不固定、文字布局多样，属于通用 OCR，难度更高但潜力更大。" },
+      { t:"火车票、银行卡的信息自动录入", ans:"专用", why:"票据、银行卡识别都是特定场景的专用 OCR。" },
+      { t:"把任意一页手写笔记转成文本", ans:"通用", why:"书写风格与版面千差万别，需要通用 OCR 的能力。" }
+    ];
+
+    // 应用卡片（标注教材/拓展）
+    const APPS = [
+      { icon:"🚗", name:"车牌识别", src:"教材", txt:"对马路上的车牌进行 OCR 识别，可快速锁定车辆信息。" },
+      { icon:"🏥", name:"医疗表单电子化", src:"教材", txt:"把手工填写的医疗记录表单自动识别为文字，方便医疗信息的电子化存储和分析。" },
+      { icon:"📦", name:"快递单识别", src:"教材", txt:"对快递单上的寄件人、收件人信息精确识别，大大减轻人工输入负担。" },
+      { icon:"🪪", name:"证件与票据识别", src:"教材", txt:"身份证、银行卡、名片、驾驶证与行驶证、各类票据识别，都属于专用 OCR。" },
+      { icon:"📝", name:"智能阅卷与批改", src:"教材", txt:"手写体识别技术从传统文稿的智能整理分析，到智能阅卷、智能批改都有用武之地。" },
+      { icon:"🏭", name:"工业质检", src:"拓展", txt:"机器视觉相机拍摄产品，检测划痕、缺件、尺寸偏差，同时读取产品上的批号字符。" },
+      { icon:"🩻", name:"医学影像辅助", src:"拓展", txt:"对 X 光、CT 影像做特征提取与分类，辅助医生定位可疑区域——只是\"辅助\"，不能替代医生诊断。" },
+      { icon:"🚦", name:"交通与自动驾驶感知", src:"拓展", txt:"识别车道线、行人、交通标志牌上的文字与图案，是自动驾驶\"看路\"的基础。" }
+    ];
+
+    // 教材图 4.3.2 智能批改技术实现流程
+    const GRADE_FLOW = [
+      "借助快速扫描仪获取答题图片（输入图像）",
+      "通过手写体识别得到答题文本",
+      "利用文本挖掘工具得到相应的关键词",
+      "分别与答题要点中的关键词进行匹配",
+      "根据匹配结果赋分"
+    ];
+
+    function emptyGrid(){
+      const g = [];
+      for(let r=0;r<7;r++){ g.push([0,0,0,0,0]); }
+      return g;
+    }
+    function loadDigit(d){
+      const t = DIGITS[d];
+      const g = [];
+      for(let r=0;r<7;r++){
+        const row = [];
+        for(let c=0;c<5;c++){ row.push(t[r][c]==='1'?1:0); }
+        g.push(row);
+      }
+      return g;
+    }
+    // 固定噪点位置（离线、可重复，不用随机数，避免每次重绘都变样）
+    const LAB_NOISE = [[0,4],[1,0],[3,0],[4,4],[6,1]];
+    function labEffective(){
+      const g = labGrid.map(row=>row.slice());
+      if(labNoise){ LAB_NOISE.forEach(p=>{ g[p[0]][p[1]] = 1; }); }
+      return g;
+    }
+    function gridInk(g){
+      let n = 0;
+      for(let r=0;r<7;r++){ for(let c=0;c<5;c++){ if(g[r][c]) n++; } }
+      return n;
+    }
+    function matchDigits(g){
+      const res = [];
+      Object.keys(DIGITS).forEach(d=>{
+        const t = DIGITS[d];
+        let same = 0;
+        for(let r=0;r<7;r++){
+          for(let c=0;c<5;c++){
+            const tv = t[r][c]==='1'?1:0;
+            if(tv === g[r][c]) same++;
+          }
+        }
+        res.push({ d:d, score: Math.round(same/35*1000)/10 });
+      });
+      res.sort((a,b)=> b.score - a.score);
+      return res;
+    }
+    function gridFeatures(g){
+      const ink = gridInk(g);
+      let up = 0, down = 0, sym = 0;
+      for(let r=0;r<7;r++){
+        for(let c=0;c<5;c++){
+          if(g[r][c] && r<=2) up++;
+          if(g[r][c] && r>=4) down++;
+          if(g[r][c] === g[r][4-c]) sym++;
+        }
+      }
+      return {
+        ink: ink,
+        density: Math.round(ink/35*100),
+        up: up, down: down,
+        ratio: down===0 ? "—" : (Math.round(up/down*100)/100).toString(),
+        sym: Math.round(sym/35*100)
+      };
+    }
+
+    // 流程演示用的"图像"：9 行 × 14 列，里面写着 3 和 5
+    function pipeBase(r,c){
+      if(r>=1 && r<=7){
+        if(c>=1 && c<=5){ return DIGITS["3"][r-1][c-1]==='1'?1:0; }
+        if(c>=8 && c<=12){ return DIGITS["5"][r-1][c-8]==='1'?1:0; }
+      }
+      return 0;
+    }
+    function pipeNoise(r,c){ return (pipeBase(r,c)===0 && (r*13+c*7)%11===0) ? 1 : 0; }
+    function inRegion(r,c){
+      if(r<1 || r>7) return 0;
+      if(c>=1 && c<=5) return 1;
+      if(c>=8 && c<=12) return 2;
+      return 0;
+    }
+    function cellDiv(bg, border){
+      return `<div style="width:16px;height:16px;background:${bg};border:1px solid ${border};border-radius:3px;"></div>`;
+    }
+    function bigImage(stage){
+      const cells = [];
+      for(let r=0;r<9;r++){
+        for(let c=0;c<14;c++){
+          const base = pipeBase(r,c), nz = pipeNoise(r,c), reg = inRegion(r,c);
+          let bg = "#ffffff", bd = "#eef2f7";
+          if(stage===0){
+            const a = base ? (0.5 + ((r+c)%3)*0.06) : (nz ? 0.26 : 0.05);
+            bg = `rgba(15,23,42,${a.toFixed(2)})`;
+          } else {
+            bg = base ? "rgba(15,23,42,0.92)" : "#ffffff";
+          }
+          if(stage===2 && reg){
+            if(!base) bg = "rgba(13,148,136,0.10)";
+            bd = "rgba(13,148,136,0.55)";
+          }
+          cells.push(cellDiv(bg, bd));
+        }
+      }
+      return `<div style="display:grid;grid-template-columns:repeat(14,16px);gap:2px;justify-content:center;">${cells.join('')}</div>`;
+    }
+    function charGrid(d, label){
+      const t = DIGITS[d];
+      const cells = [];
+      for(let r=0;r<7;r++){
+        for(let c=0;c<5;c++){
+          const on = t[r][c]==='1';
+          cells.push(cellDiv(on?"rgba(15,23,42,0.92)":"#ffffff", on?"rgba(15,23,42,0.92)":"#eef2f7"));
+        }
+      }
+      return `<div style="text-align:center;">
+        <div style="display:inline-block;padding:8px;border:2px solid var(--teal);border-radius:12px;background:#fff;">
+          <div style="display:grid;grid-template-columns:repeat(5,16px);gap:2px;">${cells.join('')}</div>
+        </div>
+        <div style="margin-top:6px;font-size:12px;color:#115e59;font-weight:700;">${label}</div>
+      </div>`;
+    }
+    function charMatchBox(d){
+      const g = loadDigit(d);
+      const top = matchDigits(g).slice(0,2);
+      const rows = top.map((m,i)=>`<div style="font-size:13px;color:${i===0?'#065f46':'#64748b'};line-height:1.8;">${i===0?'最佳匹配':'次佳匹配'}：<strong>${m.d}</strong>　相似度 ${m.score}%</div>`).join('');
+      return `<div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#f8fafc;">${rows}</div>`;
+    }
+
+    function renderNav(){
+      const nav=document.getElementById('nav');
+      nav.innerHTML = STEPS.map(step=>`
+        <button class="nav-btn ${step.id===currentStep?'active':''}" data-step="${step.id}">
+          <div class="icon">${step.icon}</div>
+          <div class="meta"><div class="step-no">第 ${step.id+1} 步</div><div class="label">${step.label}</div></div>
+          <div class="pill"></div>
+        </button>`).join('');
+      nav.querySelectorAll('.nav-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{ currentStep=Number(btn.dataset.step); updateUI(); });
+      });
+    }
+
+    function renderStep0(){
+      return `
+        <div class="stack">
+          <div class="hero">
+            <div class="hero-inner">
+              <div class="kicker">人工智能实验室 · 字符识别及其应用</div>
+              <h1>OCR 与机器视觉</h1>
+              <p>拍一张照片，机器是怎么把上面的字一个个"读"出来的？</p>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>💬 真实场景</h3>
+            <p>快递员扫一下面单，寄收件人信息自动填好；办事窗口把身份证往机器上一放，姓名、号码立刻出现在表格里；老师扫描一叠试卷，手写答案被转成文字后自动批改。</p>
+            <p style="margin-top:8px;"><strong>请你想一想：照片对计算机来说只是一堆像素点，它凭什么知道"这一片黑点是汉字'张'，那一片是数字 5"？</strong></p>
+            <p style="margin-top:8px; color:#475569;">这一节我们沿着"什么是 OCR → 六步技术路线 → 机器视觉应用 → 亲手做一次识别"走一遍。</p>
+          </div>
+          ${teacherNote('开场不要先抛术语。先让学生说出 3 个"机器帮我读字"的生活例子，再追问一句"照片里其实只有像素，字是谁读出来的？"制造认知冲突，OCR 这个词随后自然登场。')}
+          <div class="grid-3">
+            <div class="concept c-teal"><div class="big">OCR</div><div class="small">光学字符识别：图像 → 文字</div></div>
+            <div class="concept c-orange"><div class="big">六个环节</div><div class="small">预处理·检测·校正·识别</div></div>
+            <div class="concept c-purple"><div class="big">专用 / 通用</div><div class="small">证件票据 vs 任意场景</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep1(){
+      const quizzes = OCRQ.map((q,i)=>{
+        const pick = ocrqPick[i];
+        const rev = pick ? `<div class="reveal ${pick===q.ans?'ok':'no'}"><strong>${pick===q.ans?'✔ 正确':'✘ 再想想'}：这是${q.ans} OCR。</strong>　${q.why}</div>` : '';
+        return `<div class="quiz-card">
+          <div style="font-size:14px;font-weight:700;line-height:1.7;">${i+1}. ${q.t}</div>
+          <div class="judge-row">
+            <button class="mini-btn ${pick==='专用'?'yes':''}" data-ocrq="${i}" data-pick="专用">专用 OCR</button>
+            <button class="mini-btn ${pick==='通用'?'yes':''}" data-ocrq="${i}" data-pick="通用">通用 OCR</button>
+          </div>${rev}
+        </div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">什么是 OCR</div>
+            <div class="section-sub">先把定义说清楚，再分清专用与通用两条路。</div>
+          </div>
+          ${teacherNote('板书三个关键词：图像文件 → 分析与识别 → 文字及版面信息。特别强调"版面信息"：OCR 不只认字，还要知道字在哪、怎么排，这也是后面"文字检测"环节存在的理由。')}
+          <div class="term-box" style="border-left-color:var(--teal); background:#f0fdfa;">
+            <div class="term-head"><span class="tag" style="background:var(--teal);">教材定义</span><strong style="color:#115e59;">OCR（Optical Character Recognition）</strong></div>
+            <div>字符识别的全称是<strong>光学字符识别</strong>，是指对文本资料的图像文件进行<strong>分析与识别处理</strong>，获取<strong>文字及版面信息</strong>的过程。它属于机器学习中<strong>模式识别</strong>应用的一种。</div>
+            <div style="margin-top:10px;color:#475569;">常见应用：通用文字识别、表格文字识别、身份证识别、银行卡识别、名片识别、驾驶证与行驶证识别、各类票据识别。</div>
+          </div>
+          <div class="grid-2">
+            <div class="concept c-blue" style="text-align:left;">
+              <div class="big" style="font-size:20px;">专用 OCR</div>
+              <div class="small">识别<strong>特定场景</strong>：身份证、车牌、银行卡、火车票……版面固定、字段已知，准确率高、落地快。</div>
+            </div>
+            <div class="concept c-purple" style="text-align:left;">
+              <div class="big" style="font-size:20px;">通用 OCR</div>
+              <div class="small">识别<strong>多种场景</strong>：应用场景不固定、文字布局多样，<strong>难度更高</strong>，但应用潜力更大。</div>
+            </div>
+          </div>
+          <div>
+            <div class="section-sub" style="margin-bottom:8px;">小判断：下面各场景更接近哪一类？（点一下看解析）</div>
+            <div class="stack">${quizzes}</div>
+          </div>
+          <div class="scenario">
+            <h3>📚 两个小术语</h3>
+            <p>识别的内容<strong>由词库中的词汇组成</strong>时，称为<strong>有词典识别</strong>（Lexicon-based）；反之则为<strong>无词典识别</strong>（Lexicon-free）。有词典识别相当于"给机器发了一本参考答案"，更容易纠错。</p>
+          </div>
+        </div>`;
+    }
+
+    function renderStep2(){
+      const chips = PIPE.map((p,i)=>{
+        const on = i===pipeStage;
+        return `<button class="mini-btn ${on?'yes':''}" data-pipe="${i}" style="${on?'background:var(--teal);color:#fff;border-color:var(--teal);':''}">${i+1}. ${p.icon} ${p.name}</button>`;
+      }).join('');
+      const p = PIPE[pipeStage];
+      let visual = '';
+      if(pipeStage<=2){
+        visual = `<div style="overflow:auto;">${bigImage(pipeStage)}</div>`;
+      } else if(pipeStage===3){
+        visual = `<div class="grid-2" style="max-width:420px;margin:0 auto;">${charGrid("3","字符区域 1（已归一化）")}${charGrid("5","字符区域 2（已归一化）")}</div>`;
+      } else if(pipeStage===4){
+        visual = `<div class="grid-2" style="max-width:520px;margin:0 auto;">
+            <div class="stack" style="gap:10px;">${charGrid("3","字符区域 1")}${charMatchBox("3")}</div>
+            <div class="stack" style="gap:10px;">${charGrid("5","字符区域 2")}${charMatchBox("5")}</div>
+          </div>`;
+      } else {
+        visual = `<div class="congrats" style="background:#f8fafc;border-color:var(--border);">
+            <div style="font-size:12px;color:#64748b;font-weight:800;letter-spacing:.08em;">识别输出（可编辑文本）</div>
+            <div style="font-size:44px;font-weight:900;letter-spacing:.2em;color:#0f172a;margin-top:6px;">35</div>
+            <div style="margin-top:6px;color:#475569;">若已知这里应是"考号"，系统还能用<strong>有词典识别</strong>核对格式，进一步降低错误率。</div>
+          </div>`;
+      }
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">OCR 的技术路线</div>
+            <div class="section-sub">教材图 4.3.1：输入图像 → 图像预处理 → 文字检测 → 文字校正 → 文本识别 → 文字输出。点"下一环节"看图像怎样一步步变成文字。</div>
+          </div>
+          ${teacherNote('这是本节的骨架，建议让学生边点边口述每一步在做什么。重点提醒：对识别准确率影响最大的技术瓶颈是<strong>文字检测</strong>和<strong>文本识别</strong>两个环节，它们对人工智能技术水平要求最高。')}
+          <div class="judge-row">${chips}</div>
+          <div class="card">
+            <div class="term-head"><span class="tag" style="background:var(--teal);">第 ${pipeStage+1} / 6 环节</span><strong style="font-size:18px;">${p.icon} ${p.name}</strong></div>
+            <div style="line-height:1.8;color:#334155;">${p.desc}</div>
+            <div style="margin-top:14px;">${visual}</div>
+            <div style="margin-top:12px;background:#f0fdfa;border:1px solid #99f6e4;color:#115e59;border-radius:12px;padding:10px 12px;line-height:1.7;">👀 观察：${p.note}</div>
+            <div class="footer-tools">
+              <button class="mini-btn" data-pipenav="prev">◀ 上一环节</button>
+              <button class="mini-btn yes" data-pipenav="next">下一环节 ▶</button>
+              <button class="mini-btn" data-pipenav="reset">↺ 回到输入图像</button>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>🧩 想一想</h3>
+            <p>如果拍照时纸张歪了、光线一半亮一半暗，哪一个环节要"背锅"？（提示：几何变换、光线校正都在<strong>图像预处理</strong>里）教材也提醒我们：拍照时不要让文字颠倒或倾斜。</p>
+          </div>
+        </div>`;
+    }
+
+    function renderStep3(){
+      const cards = APPS.map((a,i)=>{
+        const open = appDone.has(i);
+        const tagColor = a.src==='教材' ? 'var(--teal)' : '#a855f7';
+        return `<div class="quiz-card" data-app="${i}" style="cursor:pointer;">
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div style="font-size:22px;">${a.icon}</div>
+            <div style="font-weight:800;flex:1;">${a.name}</div>
+            <span class="tag" style="background:${tagColor};">${a.src}</span>
+          </div>
+          ${open ? `<div style="margin-top:8px;color:#475569;line-height:1.7;">${a.txt}</div>` : `<div style="margin-top:8px;color:#94a3b8;font-size:13px;">点击展开 ▾</div>`}
+        </div>`;
+      }).join('');
+      const flow = GRADE_FLOW.map((s,i)=>`<div class="dot"><strong style="color:#0f766e;">第 ${i+1} 步</strong>　<span style="color:#334155;">${s}</span></div>`).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">机器视觉与典型应用</div>
+            <div class="section-sub">OCR 是机器视觉里"专门读文字"的那一支。点击卡片查看应用说明。</div>
+          </div>
+          ${teacherNote('先讲清包含关系：机器视觉是让机器"看懂"图像的总称，OCR 只是其中读文字的一支。卡片上标了"教材/拓展"，讲课时优先讲教材四例，拓展例子按班级兴趣取舍。')}
+          <div class="term-box" style="border-left-color:#a855f7; background:#faf5ff;">
+            <div class="term-head"><span class="tag" style="background:#a855f7;">概念关系</span><strong style="color:#6b21a8;">机器视觉 ⊃ OCR</strong></div>
+            <div><strong>机器视觉</strong>：用相机与算法代替人眼去获取、分析图像，完成测量、检测、定位与识别。<strong>OCR</strong> 则聚焦于把图像里的<strong>文字</strong>转成字符信息。两者共用同一套底层流程：图像获取 → 预处理 → 特征提取 → 判别输出。</div>
+          </div>
+          <div class="grid-2">${cards}</div>
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:10px;">📝 教材案例：论述题的智能批改流程（图 4.3.2）</div>
+            <div class="timeline">${flow}</div>
+            <div style="margin-top:12px;color:#475569;line-height:1.8;">注意这条流程把两节课串起来了：<strong>OCR</strong> 负责把手写答案变成文本，<strong>文本挖掘</strong>（上一节的分词与关键词提取）负责取出关键词，最后按要点匹配赋分。</div>
+          </div>
+          <div class="scenario">
+            <h3>💡 已展开 ${appDone.size} / ${APPS.length} 个应用</h3>
+            <p>请仿照教材表 4.3.2，写下你自己设计的一个 OCR 应用场景：用到哪些 OCR 技术？预计带来什么便利？可能有什么风险（比如识别错了怎么办）？</p>
+          </div>
+        </div>`;
+    }
+
+    function renderStep4(){
+      const eff = labEffective();
+      const cells = [];
+      for(let r=0;r<7;r++){
+        for(let c=0;c<5;c++){
+          const drawn = labGrid[r][c]===1;
+          const noisy = !drawn && eff[r][c]===1;
+          const bg = drawn ? "rgba(15,23,42,0.92)" : (noisy ? "rgba(220,38,38,0.35)" : "#ffffff");
+          const bd = drawn ? "rgba(15,23,42,0.92)" : (noisy ? "rgba(220,38,38,0.55)" : "#e2e8f0");
+          cells.push(`<div data-cell="${r},${c}" title="第${r+1}行 第${c+1}列" style="width:34px;height:34px;background:${bg};border:1px solid ${bd};border-radius:6px;cursor:pointer;"></div>`);
+        }
+      }
+      const board = `<div style="display:grid;grid-template-columns:repeat(5,34px);gap:4px;justify-content:center;">${cells.join('')}</div>`;
+      let out = `<div class="scenario" style="background:#f8fafc;border-color:var(--border);color:#475569;">还没有识别结果。先在左边点格子写一个数字（或载入示例），再点<strong>识别</strong>。</div>`;
+      if(labResult){
+        const f = labResult.feats;
+        const bars = labResult.top.map((m,i)=>{
+          const color = i===0 ? "#0d9488" : (i===1 ? "#94a3b8" : "#cbd5e1");
+          return `<div style="margin-top:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:#334155;"><strong>候选 ${i+1}：数字 ${m.d}</strong><span>${m.score}%</span></div>
+            <div style="height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:4px;"><div style="height:100%;width:${m.score}%;background:${color};"></div></div>
+          </div>`;
+        }).join('');
+        const conf = labResult.top[0].score;
+        const verdict = conf>=85 ? `<span style="color:#047857;font-weight:800;">高可信</span>` : (conf>=72 ? `<span style="color:#b45309;font-weight:800;">存疑，建议人工校对</span>` : `<span style="color:#b91c1c;font-weight:800;">不可信，需重写或重拍</span>`);
+        out = `<div class="card" style="box-shadow:none;">
+          <div style="font-size:12px;color:#64748b;font-weight:800;letter-spacing:.08em;">识别结果</div>
+          <div style="font-size:40px;font-weight:900;color:#0f172a;">${labResult.top[0].d}</div>
+          <div style="color:#475569;">最高相似度 ${conf}%　·　判定：${verdict}${labResult.noisy?`　·　<span style="color:#b91c1c;">本次含噪点</span>`:''}</div>
+          <div style="margin-top:12px;font-size:13px;color:#64748b;font-weight:800;">特征提取结果（简化版）</div>
+          <div style="color:#475569;line-height:1.9;font-size:14px;">墨迹格数 ${f.ink} / 35（密度 ${f.density}%）　·　上半 ${f.up} 格、下半 ${f.down} 格（上下比 ${f.ratio}）　·　左右对称度 ${f.sym}%</div>
+          <div style="margin-top:10px;font-size:13px;color:#64748b;font-weight:800;">与 10 个标准字形的比对（取前三）</div>
+          ${bars}
+        </div>`;
+      }
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">小实验：手写数字识别</div>
+            <div class="section-sub">在 5×7 点阵上"写"一个数字，让程序做一次预处理 → 特征提取 → 比对识别。</div>
+          </div>
+          ${teacherNote('这里跑的是<strong>规则化的模板比对</strong>，只为让学生看清"特征 → 比对 → 结果"的思路。<strong>真实的 OCR（尤其中文手写体）依赖深度学习模型，通常通过百度、腾讯等人工智能开放平台的 API 接口调用</strong>：把图片转成 base64 上传，平台返回识别文字。本页为完全离线演示，不联网、不调用任何外部接口，所以准确率远不能和真实平台相比——这一点务必向学生讲明。')}
+          <div class="grid-2">
+            <div class="card">
+              <div style="font-weight:800;margin-bottom:10px;">✍️ 点阵画板（点击格子涂黑 / 取消）</div>
+              ${board}
+              <div class="footer-tools">
+                <button class="mini-btn" data-lab="demo3">载入示例「3」</button>
+                <button class="mini-btn" data-lab="demo8">载入示例「8」</button>
+                <button class="mini-btn ${labNoise?'no':''}" data-lab="noise">${labNoise?'去噪（预处理）':'加噪点（模拟脏图）'}</button>
+                <button class="mini-btn yes" data-lab="recog">🔍 识别</button>
+                <button class="mini-btn" data-lab="clear">清空</button>
+              </div>
+              <div style="margin-top:10px;font-size:13px;color:#64748b;line-height:1.7;">红色格子＝噪点。先点"识别"看含噪结果，再点"去噪（预处理）"重新识别，对比相似度的变化。</div>
+            </div>
+            <div class="stack" style="gap:12px;">${out}</div>
+          </div>
+          <div class="scenario">
+            <h3>🔬 实验记录（仿教材表 4.3.1）</h3>
+            <p>请记录三次实验：①写工整的数字；②写歪、缺笔画的数字；③带噪点的数字。分别填写"你写的内容 / 识别结果 / 是否正确"，然后讨论：<strong>影响识别正确率的因素有哪些？可以采取哪些措施提升？</strong>（提示：图像质量、预处理、字形规范、训练数据量、模型能力）</p>
+          </div>
+        </div>`;
+    }
+
+    function renderStep5(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">通识要点</div>
+            <div class="section-sub">把"OCR 与机器视觉"收成三句话。</div>
+          </div>
+          ${teacherNote('回扣开场的认知冲突：像素本身没有意义，是"预处理—检测—识别"这一整套流程赋予它文字含义。最后一定要落到理性态度上：OCR 会出错，关键场景必须留人工校对环节。')}
+          <div class="stack">
+            <div class="summary-item" style="border-left-color:#14b8a6; background:#f0fdfa;">
+              <div class="summary-num" style="background:#14b8a6;">①</div>
+              <div><strong>OCR＝光学字符识别：图像 → 文字</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">它对文本资料的图像文件进行分析与识别处理，获取文字及版面信息，属于模式识别应用。按场景可分为专用 OCR（身份证、车牌、票据）与通用 OCR（场景不固定、难度更高）。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#f97316; background:#fff7ed;">
+              <div class="summary-num" style="background:#f97316;">②</div>
+              <div><strong>六个环节，两个瓶颈</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">输入图像 → 图像预处理（去噪、二值化、几何与光线校正）→ 文字检测（定位与版面分析）→ 文字校正 → 文本识别（像素信息转字符信息）→ 文字输出。其中<strong>文字检测</strong>与<strong>文本识别</strong>对准确率影响最大。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#a855f7; background:#faf5ff;">
+              <div class="summary-num" style="background:#a855f7;">③</div>
+              <div><strong>会用平台，也要会怀疑结果</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">开放平台把复杂技术封装成 API，提交图片即可拿到结果，降低了应用门槛；但识别会受成像质量、字迹、版面影响，车牌、病历、阅卷等关键场景必须保留核对与人工校正环节。</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 延伸思考</div>
+            <div class="q"><strong style="color:#34d399;">Q1</strong><span>同一张试卷，机器识别出"3"而实际是"8"，会造成什么后果？智能批改系统该如何设计兜底机制？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q2</strong><span>为什么专用 OCR（身份证）的准确率通常高于通用 OCR（随手拍街景）？请用"版面固定/字段已知"来解释。</span></div>
+            <div class="q"><strong style="color:#34d399;">Q3</strong><span>把整本笔记都交给 OCR 变成文本，很方便；但若这些图片上传到了云端，可能带来什么信息安全问题？</span></div>
+          </div>
+          <div class="congrats">
+            <div style="font-size:30px;">🎉</div>
+            <div style="font-weight:900;color:#064e3b;margin-top:4px;">恭喜完成本节课！</div>
+            <div style="margin-top:6px;color:#0f766e;">你已理解：OCR 的定义、专用与通用之分、六步技术路线，并亲手做了一次特征比对识别</div>
+            <div class="footer-tools"><button class="btn" id="restartBtn">重新学习</button><button class="btn" id="goPipeBtn">回到技术路线</button></div>
+          </div>
+        </div>`;
+    }
+
+    function renderPages(){
+      document.getElementById('page-0').innerHTML = renderStep0();
+      document.getElementById('page-1').innerHTML = renderStep1();
+      document.getElementById('page-2').innerHTML = renderStep2();
+      document.getElementById('page-3').innerHTML = renderStep3();
+      document.getElementById('page-4').innerHTML = renderStep4();
+      document.getElementById('page-5').innerHTML = renderStep5();
+
+      document.querySelectorAll('[data-ocrq]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ ocrqPick[Number(btn.dataset.ocrq)] = btn.dataset.pick; renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-pipe]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ pipeStage=Number(btn.dataset.pipe); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-pipenav]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const act = btn.dataset.pipenav;
+          if(act==='next') pipeStage = Math.min(PIPE.length-1, pipeStage+1);
+          else if(act==='prev') pipeStage = Math.max(0, pipeStage-1);
+          else pipeStage = 0;
+          renderPages(); syncStepVisibility();
+        });
+      });
+      document.querySelectorAll('[data-app]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ appDone.add(Number(btn.dataset.app)); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-cell]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const rc = btn.dataset.cell.split(',');
+          const r = Number(rc[0]), c = Number(rc[1]);
+          labGrid[r][c] = labGrid[r][c] ? 0 : 1;
+          renderPages(); syncStepVisibility();
+        });
+      });
+      document.querySelectorAll('[data-lab]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const act = btn.dataset.lab;
+          if(act==='demo3'){ labGrid = loadDigit("3"); labResult = null; }
+          else if(act==='demo8'){ labGrid = loadDigit("8"); labResult = null; }
+          else if(act==='noise'){ labNoise = !labNoise; labResult = null; }
+          else if(act==='clear'){ labGrid = emptyGrid(); labNoise = false; labResult = null; }
+          else if(act==='recog'){
+            const g = labEffective();
+            if(gridInk(g)===0){ labResult = null; }
+            else { labResult = { top: matchDigits(g).slice(0,3), feats: gridFeatures(g), noisy: labNoise }; }
+          }
+          renderPages(); syncStepVisibility();
+        });
+      });
+      const restartBtn = document.getElementById('restartBtn');
+      if(restartBtn) restartBtn.addEventListener('click',()=>{ currentStep=0; updateUI(); });
+      const goPipeBtn = document.getElementById('goPipeBtn');
+      if(goPipeBtn) goPipeBtn.addEventListener('click',()=>{ currentStep=2; updateUI(); });
+    }
+
+    function syncStepVisibility(){
+      document.querySelectorAll('.page').forEach((page,i)=> page.classList.toggle('active', i===currentStep));
+    }
+    function updateUI(){
+      renderNav(); renderPages(); syncStepVisibility();
+      const step = STEPS[currentStep];
+      document.getElementById('topIcon').textContent = step.icon;
+      document.getElementById('topMeta1').textContent = `第 ${currentStep+1} 步 / 共 ${STEPS.length} 步`;
+      document.getElementById('topMeta2').textContent = step.title;
+      document.getElementById('progressInner').style.width = `${((currentStep+1)/STEPS.length)*100}%`;
+      document.getElementById('progressVal').textContent = `${currentStep+1} / ${STEPS.length}`;
+      document.getElementById('prevBtn').disabled = currentStep===0;
+      document.getElementById('nextBtn').disabled = currentStep===STEPS.length-1;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    document.getElementById('prevBtn').addEventListener('click',()=>{ if(currentStep>0){ currentStep-=1; updateUI(); } });
+    document.getElementById('nextBtn').addEventListener('click',()=>{ if(currentStep<STEPS.length-1){ currentStep+=1; updateUI(); } });
+    updateUI();
+  </script>
+</body>
+</html>

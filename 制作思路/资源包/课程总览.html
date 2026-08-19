@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人工智能通识课 · 系列微课总览</title>
+  <style>
+    :root{
+      --bg:#f1f5f9; --surface:#fff; --border:#e2e8f0; --text:#1e293b; --muted:#64748b;
+      --nav1:#0f3d2e; --nav2:#064e3b; --teal:#0d9488; --orange:#f59e0b; --purple:#9333ea; --blue:#2563eb; --red:#dc2626;
+      --shadow:0 10px 28px rgba(15,23,42,.08); --radius:18px;
+    }
+    *{box-sizing:border-box;}
+    body{margin:0;font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;background:var(--bg);color:var(--text);}
+    a{color:inherit;text-decoration:none;}
+    header{background:linear-gradient(135deg,var(--nav1),var(--nav2));color:#fff;padding:34px 24px;}
+    header .wrap{max-width:1100px;margin:0 auto;}
+    header .kicker{font-size:12px;letter-spacing:.2em;color:#6ee7b7;font-weight:800;}
+    header h1{margin:8px 0 6px;font-size:32px;font-weight:900;}
+    header p{margin:0;color:rgba(255,255,255,.82);max-width:760px;line-height:1.7;}
+    .stat{display:flex;gap:22px;margin-top:18px;flex-wrap:wrap;}
+    .stat .b{background:rgba(255,255,255,.12);border-radius:14px;padding:10px 16px;}
+    .stat .n{font-size:22px;font-weight:900;color:#6ee7b7;}
+    .stat .l{font-size:12px;color:rgba(255,255,255,.75);}
+    main{max-width:1100px;margin:0 auto;padding:24px;}
+    .unit{margin-top:26px;}
+    .unit-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+    .unit-no{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:18px;}
+    .u1{background:var(--teal);} .u2{background:var(--orange);} .u3{background:var(--purple);}
+    .unit-head h2{margin:0;font-size:22px;font-weight:900;}
+    .unit-head .desc{color:var(--muted);font-size:13px;margin-left:auto;max-width:420px;text-align:right;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:8px;transition:.18s;}
+    .card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(15,23,42,.14);}
+    .card .top{display:flex;align-items:center;gap:10px;}
+    .badge{font-size:12px;font-weight:800;color:#fff;background:var(--teal);padding:3px 9px;border-radius:999px;flex-shrink:0;}
+    .card h3{margin:0;font-size:17px;font-weight:800;}
+    .card .meta{font-size:12px;color:var(--muted);}
+    .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;}
+    .p-off{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;}
+    .p-api{background:#fff7ed;color:#9a3412;border:1px solid #fdba74;}
+    .card .inter{font-size:13px;color:#475569;line-height:1.6;}
+    .card .open{margin-top:auto;align-self:flex-start;font-size:13px;font-weight:800;color:#0f766e;border:1px solid var(--teal);padding:7px 14px;border-radius:10px;}
+    .card .open:hover{background:var(--teal);color:#fff;}
+    .docs{margin-top:30px;}
+    .docs .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));}
+    .doc{background:#fff;border:1px dashed #cbd5e1;border-radius:14px;padding:14px;}
+    .doc .t{font-weight:800;font-size:15px;}
+    .doc .d{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6;}
+    .path{margin-top:30px;background:#0f172a;color:#e2e8f0;border-radius:var(--radius);padding:22px;}
+    .path h2{margin:0 0 10px;color:#6ee7b7;font-size:20px;}
+    .path ol{margin:0;padding-left:20px;line-height:1.9;font-size:14px;}
+    .path code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px;color:#6ee7b7;}
+    .note{margin-top:22px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;padding:16px;font-size:13px;color:#115e59;line-height:1.8;}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:24px;}
+    @media(max-width:640px){.unit-head .desc{display:none;}.stat{gap:12px;}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="kicker">高中信息技术 · 选择性必修4 人工智能初步</div>
+      <h1>人工智能通识课 · 系列微课总览</h1>
+      <p>本总览整合全套 16 节单文件离线微课（含配套规划、切片表、任务单与共创说明书），适合课堂投屏与局域网分发。点击任意卡片即可打开对应微课。</p>
+      <div class="stat">
+        <div class="b"><div class="n">16</div><div class="l">节微课</div></div>
+        <div class="b"><div class="n">3</div><div class="l">大单元</div></div>
+        <div class="b"><div class="n">13</div><div class="l">节可完全离线</div></div>
+        <div class="b"><div class="n">3</div><div class="l">节模拟演示(需平台API)</div></div>
+        <div class="b"><div class="n">4</div><div class="l">份配套资源文档</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 大单元一 -->
+    <section class="unit">
+      <div class="unit-head">
+        <div class="unit-no u1">一</div>
+        <h2>初见人工智能</h2>
+        <div class="desc">概念 · 历史 · 应用体验（教材单元 1 + 单元 4）</div>
+      </div>
+      <div class="grid">
+        <a class="card" href="05_微课_人工智能的概念.html">
+          <div class="top"><span class="badge">No.5</span><h3>人工智能的概念</h3></div>
+          <div class="meta">教材 1.1 · p.10–17 · 约10分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：图灵测试对话辨析，区分 AI 与自动化</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="06_微课_人工智能的起源和发展.html">
+          <div class="top"><span class="badge">No.6</span><h3>人工智能的起源和发展</h3></div>
+          <div class="meta">教材 1.2 · p.18–27 · 约12分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：三次浪潮切换 / 里程碑点击 / 三大驱动 + AlphaGo</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="14_微课_人工智能开放平台.html">
+          <div class="top"><span class="badge">No.14</span><h3>人工智能开放平台</h3></div>
+          <div class="meta">教材 4.1 · p.79–83 · 约8分钟</div>
+          <div><span class="pill p-api">真实需联网API</span></div>
+          <div class="inter">交互：主流平台(腾讯/百度/讯飞)对比与任务选型</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="01_微课样章_让机器读懂中文.html">
+          <div class="top"><span class="badge">No.1</span><h3>让机器读懂中文</h3></div>
+          <div class="meta">教材 4.2 · p.84–95 · 约12分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：内置中文分词 + TF-IDF + 余弦相似度演示</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="15_微课_OCR与机器视觉.html">
+          <div class="top"><span class="badge">No.15</span><h3>OCR 与机器视觉</h3></div>
+          <div class="meta">教材 4.3 · p.96–104 · 约10分钟</div>
+          <div><span class="pill p-api">真实需联网API</span></div>
+          <div class="inter">交互：OCR 技术路线分步模拟 + 手写数字识别</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="16_微课_人脸识别.html">
+          <div class="top"><span class="badge">No.16</span><h3>人脸识别</h3></div>
+          <div class="meta">教材 4.4 · p.105–110 · 约10分钟</div>
+          <div><span class="pill p-api">真实需联网API</span></div>
+          <div class="inter">交互：特征点标注 + 1:1/1:N 相似度比对模拟</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="17_微课_语音识别.html">
+          <div class="top"><span class="badge">No.17</span><h3>语音识别</h3></div>
+          <div class="meta">教材 4.5 · p.111–115 · 约8分钟</div>
+          <div><span class="pill p-api">真实需联网API</span></div>
+          <div class="inter">交互：声波/频谱可视化 + 识别流程卡片</div>
+          <span class="open">打开微课 →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 大单元二 -->
+    <section class="unit">
+      <div class="unit-head">
+        <div class="unit-no u2">二</div>
+        <h2>AI 如何「思考」</h2>
+        <div class="desc">知识表示 · 搜索算法 · 机器学习（教材单元 2 + 单元 3）</div>
+      </div>
+      <div class="grid">
+        <a class="card" href="07_微课_知识表示发展史.html">
+          <div class="top"><span class="badge">No.7</span><h3>知识表示发展史</h3></div>
+          <div class="meta">教材 2.1 · p.28–37 · 约10分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：产生式规则推理器，逐步推导结论</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="08_微课_状态空间表示.html">
+          <div class="top"><span class="badge">No.8</span><h3>状态空间表示</h3></div>
+          <div class="meta">教材 2.2 · p.38–43 · 约10分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：八数码一步移动可视化</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="09_微课_谓词逻辑表示.html">
+          <div class="top"><span class="badge">No.9</span><h3>谓词逻辑表示</h3></div>
+          <div class="meta">教材 2.3 · p.44–51 · 约10分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：自然语言→谓词公式翻译练习</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="10_微课_搜索技术A星.html">
+          <div class="top"><span class="badge">No.10</span><h3>搜索技术（A*）</h3></div>
+          <div class="meta">教材 2.4 · p.52–59 · 约12分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：网格迷宫 A* vs BFS/DFS 寻路可视化</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="11_微课_机器学习原理与分类.html">
+          <div class="top"><span class="badge">No.11</span><h3>机器学习原理与分类</h3></div>
+          <div class="meta">教材 3.1 · p.60–65 · 约10分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：分类边界演示 + 过拟合演示</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="12_微课_机器学习阈值判断.html">
+          <div class="top"><span class="badge">No.12</span><h3>机器学习阈值判断</h3></div>
+          <div class="meta">教材 3.2 · p.66–73 · 约10分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：阈值滑块分类 + 感知机计算器</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="13_微课_人工神经网络与深度学习.html">
+          <div class="top"><span class="badge">No.13</span><h3>人工神经网络与深度学习</h3></div>
+          <div class="meta">教材 3.3 · p.74–78 · 约10分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：单神经元加权求和 + 激活函数计算</div>
+          <span class="open">打开微课 →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 大单元三 -->
+    <section class="unit">
+      <div class="unit-head">
+        <div class="unit-no u3">三</div>
+        <h2>AI 与人类社会</h2>
+        <div class="desc">价值 · 风险 · 责任（教材单元 5）</div>
+      </div>
+      <div class="grid">
+        <a class="card" href="18_微课_人工智能的价值.html">
+          <div class="top"><span class="badge">No.18</span><h3>人工智能的价值</h3></div>
+          <div class="meta">教材 5.1 · p.116–125 · 约8分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：场景→价值映射卡片</div>
+          <span class="open">打开微课 →</span>
+        </a>
+        <a class="card" href="19_微课_人工智能的潜在威胁.html">
+          <div class="top"><span class="badge">No.19</span><h3>人工智能的潜在威胁</h3></div>
+          <div class="meta">教材 5.2 · p.126–145 · 约10分钟</div>
+          <div><span class="pill p-off">完全离线</span></div>
+          <div class="inter">交互：伦理两难讨论卡 + 风险自评</div>
+          <span class="open">打开微课 →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 配套资源文档 -->
+    <section class="docs">
+      <div class="unit-head"><div class="unit-no" style="background:#475569;">文</div><h2>配套资源文档</h2></div>
+      <div class="grid">
+        <a class="doc" href="00_规划_大单元切分与校本课程谋划.html"><div class="t">No.0 大单元切分规划</div><div class="d">教材目录 + 3 大单元切分 + 校本课程路线图</div></a>
+        <a class="doc" href="02_微课切片表.html"><div class="t">No.2 微课切片表</div><div class="d">16 节逐节时长 / 重难点 / 互动点 / 平台依赖</div></a>
+        <a class="doc" href="03_分层任务单.html"><div class="t">No.3 分层任务单</div><div class="d">每节基础任务 + 拓展任务（双跨思路）</div></a>
+        <a class="doc" href="04_资源包说明书_共创指引.html"><div class="t">No.4 资源包说明书</div><div class="d">编号规范 / 局域网分发 / 教师共创指引</div></a>
+        <a class="doc" href="manifest.md"><div class="t">manifest.md</div><div class="d">资源包清单与编号索引</div></a>
+      </div>
+    </section>
+
+    <!-- 学习路径 -->
+    <section class="path">
+      <h2>建议学习路径</h2>
+      <ol>
+        <li><strong>通识入门：</strong>先学 <code>No.5 概念</code> → <code>No.6 起源发展</code>，建立对 AI 的整体直觉。</li>
+        <li><strong>原理探究：</strong>按 <code>No.7→No.13</code> 顺序理解机器如何「表示知识、搜索答案、从数据学习」。</li>
+        <li><strong>应用体验：</strong><code>No.14→No.17</code> 体验开放平台与视觉/语言类应用（部分需联网调 API）。</li>
+        <li><strong>责任思辨：</strong>以 <code>No.18 价值</code> 与 <code>No.19 威胁</code> 收尾，讨论 AI 与社会的边界。</li>
+        <li><strong>贯穿项目：</strong>可结合 <code>参考项目_2 粤教版A星校园导航</code> 做 A* 寻路综合实践。</li>
+      </ol>
+    </section>
+
+    <div class="note">
+      <strong>使用说明：</strong>本总览与全部微课均为<strong>单文件 HTML、可离线</strong>。复制整个「资源包」文件夹到任意电脑或局域网共享目录，双击 <code>课程总览.html</code> 即可浏览，无需联网、无需安装。标注「真实需联网API」的 3 节（开放平台 / OCR / 人脸 / 语音中的模拟演示）仅在课堂联网体验真实能力时调用对应平台，离线状态下仍可观看流程说明。
+    </div>
+  </main>
+
+  <footer>人工智能通识课系列微课资源包 · 依据教材《信息技术选择性必修4 人工智能初步》制作 · 单文件离线 · 可局域网分发</footer>
+</body>
+</html>

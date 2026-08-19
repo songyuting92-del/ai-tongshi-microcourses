@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI实验室-知识表示发展史-离线版</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --nav1: #0f3d2e; --nav2: #064e3b;
+      --orange: #f59e0b; --green: #16a34a; --red: #dc2626; --purple: #9333ea; --teal: #0d9488;
+      --yellow-bg: #fef3c7; --yellow-border: #fcd34d;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: linear-gradient(180deg, var(--nav1), var(--nav2)); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .logo { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .logo .small { font-size: 12px; letter-spacing: .18em; color: #6ee7b7; font-weight: 700; }
+    .logo .title { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .logo .sub { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.55; }
+    .nav { padding: 14px; display: grid; gap: 8px; }
+    .nav-btn { border: 0; background: transparent; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px; border-radius: 14px; cursor: pointer; transition: .2s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.95); }
+    .nav-btn.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .nav-btn .icon { width: 28px; text-align: center; font-size: 20px; }
+    .nav-btn .meta { flex: 1; }
+    .nav-btn .step-no { font-size: 11px; opacity: .7; }
+    .nav-btn .label { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .nav-btn .pill { width: 5px; height: 24px; border-radius: 999px; background: #34d399; display: none; }
+    .nav-btn.active .pill { display: block; }
+    .progress-wrap { margin-top: auto; padding: 18px 20px 22px; border-top: 1px solid rgba(255,255,255,.12); }
+    .progress-wrap .txt { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #34d399; width: 0; transition: .35s ease; }
+    .progress-val { text-align: right; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar .step-icon { font-size: 28px; }
+    .topbar .meta1 { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .topbar .meta2 { font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: #475569; padding: 9px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #0f766e; }
+    .content { padding: 24px; overflow: auto; flex: 1; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    h1, h2, h3, p { margin: 0; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .section-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 14px; }
+    .teacher-note { background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: #854d0e; border-radius: 16px; padding: 14px 16px; line-height: 1.8; position: relative; box-shadow: 0 8px 20px rgba(217, 119, 6, .08); }
+    .teacher-note::before { content: "逐字稿·教师提示"; display: inline-block; font-size: 12px; font-weight: 800; color: white; background: #f59e0b; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .hero { min-height: 220px; border-radius: 22px; overflow: hidden; position: relative; display: flex; align-items: end; background: linear-gradient(135deg, rgba(13,148,136,.30), rgba(15,23,42,.6)), radial-gradient(circle at 20% 20%, rgba(52,211,153,.45), transparent 30%), radial-gradient(circle at 85% 20%, rgba(56,189,248,.32), transparent 28%), linear-gradient(135deg, #0f3d2e, #0f172a); }
+    .hero-inner { position: relative; z-index: 1; padding: 24px; color: white; }
+    .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: .18em; color: #6ee7b7; }
+    .hero h1 { margin-top: 6px; font-size: 34px; font-weight: 900; }
+    .hero p { margin-top: 8px; color: rgba(255,255,255,.82); }
+    .scenario { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px; line-height: 1.8; }
+    .scenario h3 { font-size: 18px; color: #1e3a8a; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .concept { border-radius: 16px; padding: 16px; border: 1px solid; text-align: center; }
+    .concept .big { font-size: 24px; font-weight: 900; }
+    .concept .small { font-size: 13px; margin-top: 6px; opacity: .82; }
+    .c-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .c-orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .c-purple { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .c-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .c-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+    .c-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .term-box { border-radius: 18px; padding: 18px; border-left: 5px solid; line-height: 1.8; background: #fff; }
+    .term-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { color: white; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .dark-box { background: #0f172a; color: white; border-radius: 18px; padding: 18px; }
+    .dark-box .q { display: flex; gap: 10px; margin-top: 10px; color: #cbd5e1; line-height: 1.7; }
+    .congrats { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 16px; padding: 18px; text-align: center; }
+    .footer-tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+    .judge-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; color: #475569; }
+    .mini-btn.yes { border-color: #34d399; color: #047857; }
+    .mini-btn.no { border-color: #fca5a5; color: #b91c1c; }
+    .reveal { font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-top: 8px; line-height: 1.7; }
+    .reveal.ok { background: #dcfce7; color: #166534; }
+    .reveal.no { background: #fee2e2; color: #991b1b; }
+    .summary-item { border-left: 4px solid; border-radius: 0 16px 16px 0; padding: 16px; display: flex; gap: 12px; align-items: flex-start; background:#fff; }
+    .summary-num { width: 34px; height: 34px; border-radius: 999px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    .timeline { position: relative; border-left: 3px solid #cbd5e1; margin-left: 12px; padding-left: 18px; display: grid; gap: 10px; }
+    .timeline .dot { position: relative; }
+    .timeline .dot::before { content:""; position:absolute; left:-27px; top:6px; width:14px; height:14px; border-radius:999px; background:#0d9488; box-shadow:0 0 0 4px #ccfbf1; }
+    .eight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 260px; }
+    .eight-cell { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; border-radius: 12px; background: #f1f5f9; border: 2px solid #e2e8f0; color: #0f766e; }
+    .eight-cell.blank { background: #0f172a; color: transparent; border-color: #0f172a; }
+    .eight-cell.goal-hit { background: #dcfce7; border-color: #34d399; }
+    @media (max-width: 900px) { .app { display: block; } .sidebar { width: 100%; } .main { min-height: 0; } .topbar { padding: 12px 14px; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions .btn { flex: 1; } .content { padding: 14px; } .grid-3, .grid-2 { grid-template-columns: 1fr; } .nav { grid-template-columns: repeat(2, 1fr); } .nav-btn { min-height: 72px; } }
+    @media (max-width: 560px) { .nav { grid-template-columns: 1fr; } .hero h1 { font-size: 28px; } .section-title { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="small">AI 实验室</div>
+        <div class="title">知识表示发展史</div>
+        <div class="sub">离线教学版网页<br>双击即可打开使用</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="progress-wrap">
+        <div class="txt">学习进度</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
+        <div class="progress-val" id="progressVal">1 / 6</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="step-icon" id="topIcon">📚</div>
+          <div>
+            <div class="meta1" id="topMeta1">第 1 步 / 共 6 步</div>
+            <div class="meta2" id="topMeta2">问题引入</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn">← 上一步</button>
+          <button class="btn primary" id="nextBtn">下一步 →</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="container">
+          <section class="page active" id="page-0"></section>
+          <section class="page" id="page-1"></section>
+          <section class="page" id="page-2"></section>
+          <section class="page" id="page-3"></section>
+          <section class="page" id="page-4"></section>
+          <section class="page" id="page-5"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id:0, label:"引入", icon:"📚", title:"问题引入" },
+      { id:1, label:"什么是知识表示", icon:"🧠", title:"什么是知识表示" },
+      { id:2, label:"产生式规则", icon:"⚙️", title:"产生式规则" },
+      { id:3, label:"语义网络", icon:"🕸️", title:"语义网络" },
+      { id:4, label:"其他方法", icon:"🗂️", title:"其他方法（框架·本体）" },
+      { id:5, label:"总结", icon:"✅", title:"通识要点" }
+    ];
+    let currentStep = 0;
+    let dikSet = new Set();
+    let prodKnownSet = new Set(PROD_INIT_FACTS());
+    let prodChainArr = [];
+    let prodFinished = false;
+    let semSet = new Set();
+    let evoSet = new Set();
+
+    function PROD_INIT_FACTS(){ return ['有奶','有蹄','有长脖子','有长腿','身上有暗斑点']; }
+
+    function teacherNote(text){ return `<div class="teacher-note">${text}</div>`; }
+
+    // DIKW 四级（教材 p.28）
+    const DIKW = [
+      { k:"数据", d:"最基本的对象——计算机能够处理的任何对象都可称为数据。" },
+      { k:"信息", d:"“有用的”数据。信息论创始人香农说：信息是用来“消除随机不定性的东西”。" },
+      { k:"知识", d:"经过消减、塑造、解释、选择和转换的信息，由特定领域的描述、关系和过程组成。" },
+      { k:"智慧", d:"比知识更高级的概念，此处不做深入探讨。" }
+    ];
+
+    // 产生式规则（教材表 2.1.1，节选与长颈鹿推导相关及鸟/斑马等典型规则）
+    const PROD_RULES = [
+      { id:"r2",  text:"r2: IF 有奶 THEN 是哺乳动物",                      cond:["有奶"], concl:"是哺乳动物" },
+      { id:"r3",  text:"r3: IF 有羽毛 THEN 是鸟",                          cond:["有羽毛"], concl:"是鸟" },
+      { id:"r4",  text:"r4: IF 会飞 AND 会下蛋 THEN 是鸟",                 cond:["会飞","会下蛋"], concl:"是鸟" },
+      { id:"r7",  text:"r7: IF 是哺乳动物 AND 有蹄 THEN 是有蹄类动物",     cond:["是哺乳动物","有蹄"], concl:"是有蹄类动物" },
+      { id:"r8",  text:"r8: IF 是哺乳动物 AND 是反刍动物 THEN 是有蹄类动物", cond:["是哺乳动物","是反刍动物"], concl:"是有蹄类动物" },
+      { id:"r11", text:"r11: IF 有蹄类动物 AND 长脖子 AND 长腿 AND 暗斑点 THEN 长颈鹿", cond:["是有蹄类动物","有长脖子","有长腿","身上有暗斑点"], concl:"是长颈鹿" },
+      { id:"r12", text:"r12: IF 有蹄类动物 AND 黑色条纹 THEN 斑马",         cond:["是有蹄类动物","身上有黑色条纹"], concl:"是斑马" },
+      { id:"r15", text:"r15: IF 是鸟 AND 善飞 THEN 信天翁",                 cond:["是鸟","善飞"], concl:"是信天翁" }
+    ];
+
+    // 语义网络实例（教材 p.34-35）
+    const SEM = [
+      { a:"鸟", r:"是一种 (isa)", b:"动物", d:"类别关系：表示“鸟属于动物”这一层级。" },
+      { a:"鸟", r:"有 (has)", b:"羽毛", d:"属性关系：表示“鸟具有羽毛”这一特征。" },
+      { a:"李晓", r:"任职于 (work for)", b:"A公司", d:"社会关系：人物与工作单位之间的联系。" },
+      { a:"A公司", r:"位于 (located at)", b:"珠江路", d:"空间关系：单位与所在地之间的联系。" }
+    ];
+
+    // 空间表示方法的演化（教材图 2.1.6，p.34）
+    const EVO = [
+      { y:"1968", t:"语义网络", tag:"#0d9488", d:"奎廉（Quillian）提出，用“节点=概念、边=关系”的有向图表示知识，是空间表示的源头，但缺少统一实现标准。" },
+      { y:"1989", t:"语义网", tag:"#0891b2", d:"万维网之后提出，目标是让网络数据“机器可读”的通用框架。注意：与“语义网络”仅一字之差，却是不同的方法。" },
+      { y:"本体", t:"本体 Ontology", tag:"#a855f7", d:"把哲学概念“本体”引入 AI，用来表示某领域的公认术语集。它不是表示方法，但语义网络、语义网、知识图谱都离不开它。" },
+      { y:"2012", t:"知识图谱", tag:"#16a34a", d:"谷歌发布，是“产品级”的知识表示体系，有一整套抽取、融合、挖掘、评估方法，可视为语义网络+本体的具体实现。" },
+      { y:"2014", t:"事理图谱", tag:"#f97316", d:"知识图谱的发展：节点是“事件”，有向边表示事件间的顺承、因果关系，弥补了知识图谱缺少“过程逻辑”的不足。" }
+    ];
+
+    function renderNav(){
+      const nav=document.getElementById('nav');
+      nav.innerHTML = STEPS.map(step=>`
+        <button class="nav-btn ${step.id===currentStep?'active':''}" data-step="${step.id}">
+          <div class="icon">${step.icon}</div>
+          <div class="meta"><div class="step-no">第 ${step.id+1} 步</div><div class="label">${step.label}</div></div>
+          <div class="pill"></div>
+        </button>`).join('');
+      nav.querySelectorAll('.nav-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{ currentStep=Number(btn.dataset.step); updateUI(); });
+      });
+    }
+
+    function renderStep0(){
+      return `
+        <div class="stack">
+          <div class="hero">
+            <div class="hero-inner">
+              <div class="kicker">人工智能实验室 · 知识表示发展史</div>
+              <h1>知识表示发展史</h1>
+              <p>想让机器像专家一样"思考"，先得让它"记住并会用数学的方式运用"知识——这就是知识表示。</p>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>💬 真实场景</h3>
+            <p>你打开一个"动物识别"小程序，勾选"会飞、会下蛋"，它立刻告诉你"这是鸟"。再勾上"有奶、有蹄、长脖子、暗斑点"，它又说"这是长颈鹿"。</p>
+            <p style="margin-top:8px;"><strong>请你想一想：机器是怎么把"会飞又会下蛋→是鸟"这类知识"装进脑子"并用来推理的？这些知识又是用什么"格式"存起来的？</strong></p>
+            <p style="margin-top:8px; color:#475569;">本节我们沿着"什么是知识表示 → 产生式规则 → 语义网络 → 框架·本体等其他方法"一路看下去。</p>
+          </div>
+          ${teacherNote('用"动物识别小程序"这个学生熟悉的交互切入，避免一上来就背概念。先建立直觉：机器要会推理，前提是知识得"存得进、用得上"。后面再用教材的 DIKW 层级和产生式规则把直觉坐实。')}
+          <div class="grid-3">
+            <div class="concept c-teal"><div class="big">知识表示</div><div class="small">让机器存 & 用知识</div></div>
+            <div class="concept c-orange"><div class="big">产生式规则</div><div class="small">IF…THEN…</div></div>
+            <div class="concept c-purple"><div class="big">语义网络</div><div class="small">节点+关系</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep1(){
+      const cards = DIKW.map((m,i)=>{
+        const open = dikSet.has(i);
+        return `
+          <div class="quiz-card" data-dikw="${i}" style="cursor:pointer;">
+            <div style="font-weight:900;font-size:20px;color:#0d9488;text-align:center;">${m.k}</div>
+            ${open ? `<div style="margin-top:8px;color:#475569;line-height:1.7;font-size:14px;">${m.d}</div>` : `<div style="margin-top:8px;color:#94a3b8;font-size:13px;text-align:center;">点击展开 ▾</div>`}
+          </div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">什么是知识表示</div>
+            <div class="section-sub">点击每一级，看看数据、信息、知识、智慧之间"谁加工谁"。</div>
+          </div>
+          ${teacherNote('点出 DIKW 的隐藏关系：前一个是后一个的"加工对象"。要获得"智慧"(人工智慧=AI)，就得先加工"知识"——而加工知识的第一步，是解决知识的计算机表示问题。这就是本节学习知识表示的根本原因。')}
+          <div class="grid-2">${cards}</div>
+          <div class="term-box" style="border-left-color:#0d9488; background:#f0fdfa;">
+            <div class="term-head"><span class="tag" style="background:#0d9488;">核心定义</span></div>
+            <div style="line-height:1.9;"><strong>知识表示</strong>：让机器能够<strong>存储并运用</strong>知识的方法。只有不同来源、不同形式的"知识"都能用计算机表示，我们才能进一步加工它，最终形成"人工智慧"。</div>
+            <div style="margin-top:10px;color:#475569;">教材把知识表示方法归为几类：模拟<strong>逻辑思维</strong>的（一阶谓词逻辑）、模拟<strong>形象思维</strong>的空间表示（语义网络/知识图谱）、模拟<strong>解题思维</strong>的状态—过程表示（状态空间/问题归约）。本课重点看前两类。</div>
+          </div>
+          <div class="scenario"><h3>💡 一句话记忆</h3><p>知识表示 = 给知识找一种"机器能存、能算、能推"的格式。</p></div>
+        </div>`;
+    }
+
+    function renderStep2(){
+      const facts = [...prodKnownSet].map(f=>`<span class="mini-btn" style="border-color:#34d399;color:#047857;">${f}</span>`).join('');
+      const rules = PROD_RULES.map(r=>`<div style="font-size:13px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:8px 10px;${prodChainArr.includes(r)?'border-color:#34d399;background:#dcfce7;':''}">${r.text}</div>`).join('');
+      const chain = prodChainArr.length===0
+        ? '<div style="color:#94a3b8;font-size:13px;">点击下方"推导下一步"，看机器如何一步步推出结论…</div>'
+        : prodChainArr.map((r,i)=>`<div style="font-size:13px;color:#475569;padding:4px 0;border-bottom:1px dashed #e2e8f0;">${i+1}. 匹配 <strong>${r.id}</strong> → 推出：<strong style="color:#047857;">${r.concl}</strong></div>`).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">产生式规则：“如果…就…”的菜谱</div>
+            <div class="section-sub">点击"推导下一步"，看机器如何用规则库+事实推出"这是长颈鹿"。</div>
+          </div>
+          ${teacherNote('产生式规则形如 IF 条件 THEN 结论，由美国数学家波斯特 1943 年提出。把专家知识写成规则存进"规则库"，再给机器一些"事实"放进"综合数据库"，推理机按规则逐条匹配、把结论当新事实继续推——这就是专家系统的核心（教材图 2.1.1）。重点带学生走通 r2→r7→r11 这条推导链。')}
+          <div class="card">
+            <div style="font-weight:800;color:#115e59;margin-bottom:8px;">📥 综合数据库（已知事实）</div>
+            <div class="judge-row">${facts}</div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:8px;">📜 规则库（教材表 2.1.1 节选，高亮=已触发）</div>
+            <div class="stack" style="gap:8px;">${rules}</div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:8px;">🔍 推理过程（推导链）</div>
+            ${chain}
+            ${prodFinished ? '<div class="reveal ok" style="margin-top:8px;">✅ 已无更多可触发的规则，推理结束。最终结论：这动物是 <strong>长颈鹿</strong>。其中"是哺乳动物""是有蹄类动物"叫<strong>中间假设</strong>，"长颈鹿"叫<strong>目标</strong>。</div>' : ''}
+          </div>
+          <div class="footer-tools">
+            <button class="btn primary" data-prod="step" ${prodFinished?'disabled':''}>➡️ 推导下一步</button>
+            <button class="btn" data-prod="reset">♻️ 重置</button>
+          </div>
+          <div class="term-box" style="border-left-color:#f59e0b; background:#fffbeb;">
+            <div class="term-head"><span class="tag" style="background:#f59e0b;">教材原例</span></div>
+            <div style="line-height:1.9;font-size:14px;color:#475569;">IF 该动物会飞 AND 会下蛋 THEN 该动物是鸟 —— 一个 IF-THEN 规则由<strong>前件(条件)</strong>和<strong>后件(结论/动作)</strong>组成；事实也可用三元组 <code>(对象, 属性, 值)</code> 描述，如 <code>(snow, color, white)</code> 表示"雪是白的"。</div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep3(){
+      const items = SEM.map((s,i)=>{
+        const open = semSet.has(i);
+        return `
+          <div class="quiz-card" data-sem="${i}" style="cursor:pointer;">
+            <div style="font-weight:800;color:#115e59;">(${s.a}， ${s.r}， ${s.b})</div>
+            ${open ? `<div style="margin-top:8px;color:#475569;line-height:1.7;font-size:14px;">${s.d}</div>` : `<div style="margin-top:8px;color:#94a3b8;font-size:13px;">点击展开说明 ▾</div>`}
+          </div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">语义网络：用"图"把知识连起来</div>
+            <div class="section-sub">点击每个三元组，看看"节点—关系—节点"在表达什么。</div>
+          </div>
+          ${teacherNote('语义网络是心理学家奎廉 1968 年提出的空间表示方法：用"有向图"表达知识——节点代表概念/事物/属性，弧(边)代表带标识的语义关系。最基本的语义单元叫"语义基元"，用三元组 (节点1, 弧, 节点2) 表示。它贴近人类"知识是普遍联系的"形象思维。')}
+          <div class="grid-2">${items}</div>
+          <div class="term-box" style="border-left-color:#9333ea; background:#faf5ff;">
+            <div class="term-head"><span class="tag" style="background:#9333ea;">结构特点</span></div>
+            <div style="line-height:1.9;font-size:14px;color:#475569;">例如"鸟—是一种→动物"表达<strong>类别</strong>关系，"鸟—有→羽毛"表达<strong>属性</strong>关系。语义网络只强调"表示方法"，早期没有统一的计算机实现标准，因此不同人实现得五花八门——这正是后来"语义网""知识图谱"想要解决的问题。</div>
+          </div>
+          <div class="scenario"><h3>🧩 课堂小活动</h3><p>请用三元组为你的"家庭"画一个语义网络：至少 3 个成员，描述年龄/工作，以及"父子""母女"等关系（对应教材表 2.1.3）。</p></div>
+        </div>`;
+    }
+
+    function renderStep4(){
+      const items = EVO.map((e,i)=>{
+        const open = evoSet.has(i);
+        return `
+          <div class="timeline">
+            <div class="dot">
+              <div class="quiz-card" data-evo="${i}" style="cursor:pointer;">
+                <div style="display:flex;gap:12px;align-items:center;">
+                  <div style="font-weight:900;font-size:18px;color:${e.tag};min-width:64px;">${e.y}</div>
+                  <div style="font-weight:800;">${e.t}</div>
+                </div>
+                ${open ? `<div style="margin-top:8px;color:#475569;line-height:1.7;font-size:14px;">${e.d}</div>` : `<div style="margin-top:8px;color:#94a3b8;font-size:13px;">点击展开说明 ▾</div>`}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">其他方法：框架 · 本体 · 演化</div>
+            <div class="section-sub">知识表示家族远不止两种，点击时间轴看"空间表示"的演化脉络。</div>
+          </div>
+          ${teacherNote('教材把知识表示的发展梳理为一长串：一阶谓词逻辑、产生式、状态空间、问题归约、框架、脚本、语义网络、语义网、知识图谱、事理图谱。"框架(frame)"是另一种早期方法，把一类事物的典型结构打包成"槽(slot)"。本步重点让学生看到演化主线：语义网络→语义网→知识图谱→事理图谱，而"本体"是贯穿其中的术语基础。')}
+          ${items}
+          <div class="term-box" style="border-left-color:#a855f7; background:#faf5ff;">
+            <div class="term-head"><span class="tag" style="background:#a855f7;">本体 & 框架</span></div>
+            <div style="line-height:1.9;font-size:14px;color:#475569;"><strong>框架(Frame)</strong>：把事物的典型结构组织成带"槽"的数据结构，适合描述固定套路的知识。<strong>本体(Ontology)</strong>：某一领域<strong>公认、规范、形式化、共享</strong>的术语集，需要人类专家参与；它不是表示方法，却是语义网络、语义网、知识图谱的共同基础。</div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep5(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">通识要点</div>
+            <div class="section-sub">把"知识表示发展史"归纳成三句话。</div>
+          </div>
+          ${teacherNote('总结回扣引入：机器要"会思考"，先把知识用合适格式存起来、能运算。两条主线——"逻辑/规则"线（产生式）与"空间/联系"线（语义网络→知识图谱）。鼓励学生用自己的话复述产生式推导链。')}
+          <div class="stack">
+            <div class="summary-item" style="border-left-color:#0d9488; background:#f0fdfa;">
+              <div class="summary-num" style="background:#0d9488;">①</div>
+              <div><strong>知识表示 = 让机器"存得下、用得上"知识的方法</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">数据→信息→知识→智慧，前一个是后一个的加工对象；要获得"人工智慧"，先要解决知识的计算机表示问题。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#f59e0b; background:#fff7ed;">
+              <div class="summary-num" style="background:#f59e0b;">②</div>
+              <div><strong>产生式规则 IF-THEN 是专家系统的代表方法</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">把专家知识写成"IF 条件 THEN 结论"的规则放进规则库，机器用事实匹配规则、把结论当新事实继续推，即可得到答案（如识别长颈鹿）。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#9333ea; background:#faf5ff;">
+              <div class="summary-num" style="background:#9333ea;">③</div>
+              <div><strong>空间表示用"事物+关系"描述知识</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">语义网络（节点+边）开先河，沿"语义网→知识图谱→事理图谱"演化；本体提供领域术语基础，框架则擅长描述典型结构。</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 延伸思考</div>
+            <div class="q"><strong style="color:#34d399;">Q1</strong><span>产生式规则很直观，但规则一多就会"组合爆炸"。你觉得真实的智能助手，是靠堆规则还是靠别的方法？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q2</strong><span>知识图谱和事理图谱都用了"图"，它们最大的区别在哪里？（提示：节点是"概念"还是"事件"？）</span></div>
+            <div class="q"><strong style="color:#34d399;">Q3</strong><span>"本体"不是表示方法，为什么教材说很多表示方法都离不开它？</span></div>
+          </div>
+          <div class="congrats">
+            <div style="font-size:30px;">🎉</div>
+            <div style="font-weight:900;color:#064e3b;margin-top:4px;">恭喜完成本节课！</div>
+            <div style="margin-top:6px;color:#0f766e;">你已理解：知识表示的含义、产生式规则推理、以及语义网络等空间表示方法</div>
+            <div class="footer-tools"><button class="btn" id="restartBtn">重新学习</button><button class="btn" id="backInteractBtn">回到推理器</button></div>
+          </div>
+        </div>`;
+    }
+
+    function renderPages(){
+      document.getElementById('page-0').innerHTML = renderStep0();
+      document.getElementById('page-1').innerHTML = renderStep1();
+      document.getElementById('page-2').innerHTML = renderStep2();
+      document.getElementById('page-3').innerHTML = renderStep3();
+      document.getElementById('page-4').innerHTML = renderStep4();
+      document.getElementById('page-5').innerHTML = renderStep5();
+
+      document.querySelectorAll('[data-dikw]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ dikSet.add(Number(btn.dataset.dikw)); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-prod]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const act = btn.dataset.prod;
+          if(act==='reset'){ prodKnownSet = new Set(PROD_INIT_FACTS()); prodChainArr=[]; prodFinished=false; }
+          else if(act==='step'){
+            let fired=false;
+            for(const r of PROD_RULES){
+              if(prodKnownSet.has(r.concl)) continue;
+              if(r.cond.every(c=>prodKnownSet.has(c))){ prodKnownSet.add(r.concl); prodChainArr.push(r); fired=true; break; }
+            }
+            if(!fired) prodFinished=true;
+          }
+          renderPages(); syncStepVisibility();
+        });
+      });
+      document.querySelectorAll('[data-sem]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ semSet.add(Number(btn.dataset.sem)); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-evo]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ evoSet.add(Number(btn.dataset.evo)); renderPages(); syncStepVisibility(); });
+      });
+      const restartBtn = document.getElementById('restartBtn');
+      if(restartBtn) restartBtn.addEventListener('click',()=>{ currentStep=0; updateUI(); });
+      const backInteractBtn = document.getElementById('backInteractBtn');
+      if(backInteractBtn) backInteractBtn.addEventListener('click',()=>{ currentStep=2; updateUI(); });
+    }
+
+    function syncStepVisibility(){
+      document.querySelectorAll('.page').forEach((page,i)=> page.classList.toggle('active', i===currentStep));
+    }
+    function updateUI(){
+      renderNav(); renderPages(); syncStepVisibility();
+      const step = STEPS[currentStep];
+      document.getElementById('topIcon').textContent = step.icon;
+      document.getElementById('topMeta1').textContent = `第 ${currentStep+1} 步 / 共 ${STEPS.length} 步`;
+      document.getElementById('topMeta2').textContent = step.title;
+      document.getElementById('progressInner').style.width = `${((currentStep+1)/STEPS.length)*100}%`;
+      document.getElementById('progressVal').textContent = `${currentStep+1} / ${STEPS.length}`;
+      document.getElementById('prevBtn').disabled = currentStep===0;
+      document.getElementById('nextBtn').disabled = currentStep===STEPS.length-1;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    document.getElementById('prevBtn').addEventListener('click',()=>{ if(currentStep>0){ currentStep-=1; updateUI(); } });
+    document.getElementById('nextBtn').addEventListener('click',()=>{ if(currentStep<STEPS.length-1){ currentStep+=1; updateUI(); } });
+    updateUI();
+  </script>
+</body>
+</html>

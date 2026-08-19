@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI实验室-机器学习阈值判断-离线版</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --nav1: #0f3d2e; --nav2: #064e3b;
+      --orange: #f59e0b; --green: #16a34a; --red: #dc2626; --purple: #9333ea; --teal: #0d9488;
+      --yellow-bg: #fef3c7; --yellow-border: #fcd34d;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: linear-gradient(180deg, var(--nav1), var(--nav2)); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .logo { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .logo .small { font-size: 12px; letter-spacing: .18em; color: #6ee7b7; font-weight: 700; }
+    .logo .title { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .logo .sub { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.55; }
+    .nav { padding: 14px; display: grid; gap: 8px; }
+    .nav-btn { border: 0; background: transparent; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px; border-radius: 14px; cursor: pointer; transition: .2s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.95); }
+    .nav-btn.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .nav-btn .icon { width: 28px; text-align: center; font-size: 20px; }
+    .nav-btn .meta { flex: 1; }
+    .nav-btn .step-no { font-size: 11px; opacity: .7; }
+    .nav-btn .label { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .nav-btn .pill { width: 5px; height: 24px; border-radius: 999px; background: #34d399; display: none; }
+    .nav-btn.active .pill { display: block; }
+    .progress-wrap { margin-top: auto; padding: 18px 20px 22px; border-top: 1px solid rgba(255,255,255,.12); }
+    .progress-wrap .txt { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #34d399; width: 0; transition: .35s ease; }
+    .progress-val { text-align: right; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar .step-icon { font-size: 28px; }
+    .topbar .meta1 { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .topbar .meta2 { font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: #475569; padding: 9px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #0f766e; }
+    .content { padding: 24px; overflow: auto; flex: 1; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    h1, h2, h3, p { margin: 0; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .section-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 14px; }
+    .teacher-note { background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: #854d0e; border-radius: 16px; padding: 14px 16px; line-height: 1.8; position: relative; box-shadow: 0 8px 20px rgba(217, 119, 6, .08); }
+    .teacher-note::before { content: "逐字稿·教师提示"; display: inline-block; font-size: 12px; font-weight: 800; color: white; background: #f59e0b; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .hero { min-height: 220px; border-radius: 22px; overflow: hidden; position: relative; display: flex; align-items: end; background: linear-gradient(135deg, rgba(13,148,136,.30), rgba(15,23,42,.6)), radial-gradient(circle at 20% 20%, rgba(52,211,153,.45), transparent 30%), radial-gradient(circle at 85% 20%, rgba(56,189,248,.32), transparent 28%), linear-gradient(135deg, #0f3d2e, #0f172a); }
+    .hero-inner { position: relative; z-index: 1; padding: 24px; color: white; }
+    .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: .18em; color: #6ee7b7; }
+    .hero h1 { margin-top: 6px; font-size: 34px; font-weight: 900; }
+    .hero p { margin-top: 8px; color: rgba(255,255,255,.82); }
+    .scenario { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px; line-height: 1.8; }
+    .scenario h3 { font-size: 18px; color: #1e3a8a; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .concept { border-radius: 16px; padding: 16px; border: 1px solid; text-align: center; }
+    .concept .big { font-size: 24px; font-weight: 900; }
+    .concept .small { font-size: 13px; margin-top: 6px; opacity: .82; }
+    .c-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .c-orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .c-purple { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .c-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .c-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+    .c-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .term-box { border-radius: 18px; padding: 18px; border-left: 5px solid; line-height: 1.8; background: #fff; }
+    .term-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { color: white; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .dark-box { background: #0f172a; color: white; border-radius: 18px; padding: 18px; }
+    .dark-box .q { display: flex; gap: 10px; margin-top: 10px; color: #cbd5e1; line-height: 1.7; }
+    .congrats { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 16px; padding: 18px; text-align: center; }
+    .footer-tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+    .judge-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; color: #475569; }
+    .mini-btn.yes { border-color: #34d399; color: #047857; }
+    .mini-btn.no { border-color: #fca5a5; color: #b91c1c; }
+    .reveal { font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-top: 8px; line-height: 1.7; }
+    .reveal.ok { background: #dcfce7; color: #166534; }
+    .reveal.no { background: #fee2e2; color: #991b1b; }
+    .summary-item { border-left: 4px solid; border-radius: 0 16px 16px 0; padding: 16px; display: flex; gap: 12px; align-items: flex-start; background:#fff; }
+    .summary-num { width: 34px; height: 34px; border-radius: 999px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    .timeline { position: relative; border-left: 3px solid #cbd5e1; margin-left: 12px; padding-left: 18px; display: grid; gap: 10px; }
+    .timeline .dot { position: relative; }
+    .timeline .dot::before { content:""; position:absolute; left:-27px; top:6px; width:14px; height:14px; border-radius:999px; background:#0d9488; box-shadow:0 0 0 4px #ccfbf1; }
+    @media (max-width: 900px) { .app { display: block; } .sidebar { width: 100%; } .main { min-height: 0; } .topbar { padding: 12px 14px; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions .btn { flex: 1; } .content { padding: 14px; } .grid-3, .grid-2 { grid-template-columns: 1fr; } .nav { grid-template-columns: repeat(2, 1fr); } .nav-btn { min-height: 72px; } }
+    @media (max-width: 560px) { .nav { grid-template-columns: 1fr; } .hero h1 { font-size: 28px; } .section-title { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="small">AI 实验室</div>
+        <div class="title">机器学习阈值判断</div>
+        <div class="sub">离线教学版网页<br>双击即可打开使用</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="progress-wrap">
+        <div class="txt">学习进度</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
+        <div class="progress-val" id="progressVal">1 / 6</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="step-icon" id="topIcon">🎯</div>
+          <div>
+            <div class="meta1" id="topMeta1">第 1 步 / 共 6 步</div>
+            <div class="meta2" id="topMeta2">问题引入</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn">← 上一步</button>
+          <button class="btn primary" id="nextBtn">下一步 →</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="container">
+          <section class="page active" id="page-0"></section>
+          <section class="page" id="page-1"></section>
+          <section class="page" id="page-2"></section>
+          <section class="page" id="page-3"></section>
+          <section class="page" id="page-4"></section>
+          <section class="page" id="page-5"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id:0, label:"引入", icon:"🎯", title:"问题引入" },
+      { id:1, label:"阈值思想", icon:"📏", title:"阈值思想" },
+      { id:2, label:"单特征阈值", icon:"📊", title:"单特征阈值分类" },
+      { id:3, label:"感知机", icon:"🧮", title:"多特征与感知机" },
+      { id:4, label:"实例演练", icon:"🧪", title:"实例演练" },
+      { id:5, label:"总结", icon:"✅", title:"通识要点" }
+    ];
+    let currentStep = 0;
+    let pRate = 80;          // 小王准时比例 %
+    let pThresh = 70;        // 小王可接受阈值 %
+    let t2 = 200;            // 单特征阈值分类的阈值 (svg x 40..360)
+    let px1 = 1, px2 = 0, px3 = 0;       // 感知机输入
+    let pw1 = 0.6, pw2 = 0.2, pw3 = 0.2; // 权重
+    let pTheta = 0.5;                   // 感知机阈值
+    let t4 = 200;            // 实例演练阈值
+    let animating = false;
+
+    function teacherNote(text){ return `<div class="teacher-note">${text}</div>`; }
+
+    // 单特征阈值分类数据：[x, y, 真实类别(0/1)]，x 即特征值
+    const P2_POINTS = [
+      [70,60,0],[95,120,0],[60,200,0],[110,90,0],[85,250,0],[130,160,0],[120,225,0],
+      [240,70,1],[265,140,1],[225,210,1],[290,100,1],[250,260,1],[310,170,1],[280,235,1],
+      [165,150,0],[155,230,1]
+    ];
+    // 实例演练数据（主题：每日步数判断是否爱运动）
+    const P4_POINTS = [
+      [60,80,0],[90,150,0],[70,220,0],[110,110,0],[85,260,0],[130,180,0],[105,265,0],
+      [230,70,1],[260,140,1],[215,210,1],[290,100,1],[245,260,1],[300,175,1],[275,235,1],
+      [160,160,0],[150,230,1]
+    ];
+
+    function accOf(points, thr){
+      let correct = 0;
+      points.forEach(p=>{ const pred = p[0] >= thr ? 1 : 0; if(pred === p[2]) correct++; });
+      return { correct, total: points.length, acc: Math.round(correct/points.length*1000)/10 };
+    }
+    function bestThreshold(points){
+      let best = 40, bestAcc = -1;
+      for(let x = 40; x <= 360; x++){
+        const a = accOf(points, x).acc;
+        if(a > bestAcc){ bestAcc = a; best = x; }
+      }
+      return best;
+    }
+
+    function scatterSvg(points, thr, featName){
+      const W = 400, H = 300;
+      let circles = '';
+      points.forEach(p=>{
+        const pred = p[0] >= thr ? 1 : 0;
+        const correct = pred === p[2];
+        const fill = p[2] === 0 ? '#0d9488' : '#f59e0b';
+        const ring = correct ? '' : 'stroke="#dc2626" stroke-width="3"';
+        circles += `<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${fill}" ${ring}><title>真实:${p[2]===0?'0':'1'} 预测:${pred}</title></circle>`;
+      });
+      const shade = `<rect x="${thr}" y="0" width="${W-thr}" height="${H}" fill="#f59e0b" opacity="0.07"/>`;
+      const line = `<line x1="${thr}" y1="0" x2="${thr}" y2="${H}" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 5"/>`;
+      return `<svg viewBox="0 0 400 300" style="width:100%;border:1px solid var(--border);border-radius:16px;background:#f8fafc;display:block;">
+        ${shade}${line}${circles}
+        <text x="10" y="20" style="font-size:12px;fill:#475569;font-family:Consolas,monospace;">${featName}（特征值）→</text>
+        <text x="${thr+6}" y="290" style="font-size:12px;fill:#b91c1c;font-family:Consolas,monospace;">阈值=${thr}</text>
+      </svg>`;
+    }
+
+    // ============ 各步骤渲染 ============
+    function renderStep0(){
+      return `
+        <div class="stack">
+          <div class="hero">
+            <div class="hero-inner">
+              <div class="kicker">人工智能实验室 · 机器学习</div>
+              <h1>机器学习阈值判断</h1>
+              <p>一个最简单的"判断规则"，藏着 AI 做分类的全部秘密。</p>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>💬 真实场景</h3>
+            <p>教材里小王和爱迟到的小明约在麦当劳见面。小王回想：过去 5 次约会，小明只迟到了 1 次，<strong>准时比例 80%</strong>。小王心里有个<strong>阈值 70%</strong>——准时比例高于它就按时出门，低于它就推迟。结果 80% ≥ 70%，他判断"这次不会迟到"，照常出门。</p>
+            <p style="margin-top:8px;"><strong>想一想：小王这个"和阈值比一比再决定"的办法，本质上是不是一种最简单的机器学习？</strong></p>
+            <p style="margin-top:8px;color:#475569;">这节课我们就把"单个特征 + 阈值 = 二分类"这条规则讲透，再推广到多特征与感知机。</p>
+          </div>
+          ${teacherNote('用"小王等人"的生活例子把抽象的阈值讲活。先不提公式，让学生体会：所谓判断，就是"把某件事变成一个数字，再和一个门槛比大小"。这是所有分类模型的雏形。')}
+          <div class="grid-3">
+            <div class="concept c-teal"><div class="big">特征</div><div class="small">影响因素变数字</div></div>
+            <div class="concept c-orange"><div class="big">阈值</div><div class="small">一条判断的线</div></div>
+            <div class="concept c-purple"><div class="big">分类</div><div class="small">二选一的输出</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep1(){
+      const go = pRate >= pThresh;
+      const decision = go ? "按时出门（预判：这次小明不太会迟到）" : "推迟出门（预判：这次小明很可能迟到）";
+      const decColor = go ? '#16a34a' : '#dc2626';
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">阈值思想</div>
+            <div class="section-sub">把"经验"变成一个数字，再和一个门槛比较，就得到判断。</div>
+          </div>
+          ${teacherNote('教材原话：机器学习的本质就是"依据以往的数据对结果做出预测"。小王用"准时比例"这个自变量、用"70% 阈值"这个门槛做判断，正是最朴素的阈值法。引导学生理解：阈值 = 及格线，可调。')}
+          <div class="term-box" style="border-left-color:#f59e0b;background:#fff7ed;">
+            <div class="term-head"><span class="tag" style="background:#f59e0b;">阈值 Threshold</span><strong style="color:#9a3412;">一条判断的"及格线"</strong></div>
+            <div>当某个<strong>特征值 ≥ 阈值</strong> 时判为 A 类，<strong>&lt; 阈值</strong> 时判为 B 类（或反过来）。改阈值，就改变判断的宽严。这正是感知器、逻辑回归等模型的底层逻辑。</div>
+          </div>
+          <div class="slider-box" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;">
+              <div style="font-weight:800;">小明准时比例 = <span id="pRateV" style="color:#0d9488;font-family:Consolas,monospace;">${pRate}%</span></div>
+              <div style="font-weight:800;">小王阈值 = <span id="pThV" style="color:#f59e0b;font-family:Consolas,monospace;">${pThresh}%</span></div>
+            </div>
+            <div style="font-size:12px;color:#64748b;margin:4px 0;">拖动两个滑块，看小王的决定如何变化</div>
+            <input id="pRateRange" type="range" min="0" max="100" value="${pRate}" style="width:100%;accent-color:#0d9488;" />
+            <input id="pThreshRange" type="range" min="0" max="100" value="${pThresh}" style="width:100%;accent-color:#f59e0b;margin-top:10px;" />
+            <div class="rule-box" style="background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:12px 14px;color:#475569;line-height:1.7;margin-top:12px;">规则：准时比例(${pRate}%) ≥ 阈值(${pThresh}%) ？ <strong style="color:${decColor}">${go?'是':'否'}</strong> → ${decision}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep2(){
+      const s = accOf(P2_POINTS, t2);
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">单特征阈值分类</div>
+            <div class="section-sub">平面上每点只有一个关键特征， dragging 阈值线即可完成二分类。</div>
+          </div>
+          ${teacherNote('这是今天最核心的演示，对应参考项目"阈值判断实验室"。强调：当类别只由"一个特征值"决定时，一条垂直于特征轴的线（阈值）就能分开两类。红圈 = 判错的点。让学生拖动找最佳位置。')}
+          ${scatterSvg(P2_POINTS, t2, '阅读量（本/月）')}
+          <div class="slider-box" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+              <div style="font-weight:800;">移动阈值线 = <span id="t2V" style="color:#dc2626;font-family:Consolas,monospace;">${t2}</span></div>
+            </div>
+            <input id="t2Range" type="range" min="40" max="360" value="${t2}" style="width:100%;accent-color:#dc2626;" />
+            <div class="judge-row" style="margin-top:12px;">
+              <div class="concept c-teal" style="flex:1;"><div class="big">${s.correct}/${s.total}</div><div class="small">分类正确点数</div></div>
+              <div class="concept c-purple" style="flex:1;"><div class="big">${s.acc}%</div><div class="small">分类准确率</div></div>
+              <div class="concept c-red" style="flex:1;"><div class="big">${s.total-s.correct}</div><div class="small">判错点数</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 一句话</div>
+            <div class="q"><strong style="color:#34d399;">规律</strong><span>单特征阈值分类 = 在特征轴上选一个"切点"，左边一类、右边一类。机器学习要做的，就是自动找到这个最优切点。</span></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep3(){
+      const sum = Math.round((pw1*px1 + pw2*px2 + pw3*px3)*100)/100;
+      const y = sum >= pTheta ? 1 : 0;
+      const tog = (lab,val,set)=>`<button class="mini-btn ${val?'yes':''}" data-in="${set}" style="${val?'background:#0d9488;color:#fff;border-color:#0d9488;':''}">${lab} = ${val}</button>`;
+      const sl = (id,val,color)=>`<div style="display:flex;align-items:center;gap:10px;margin-top:8px;"><span style="width:78px;font-weight:700;color:#475569;">${id}</span><input type="range" min="0" max="1" step="0.1" value="${val}" data-w="${id}" style="flex:1;accent-color:${color};"/><span style="width:42px;text-align:right;font-family:Consolas,monospace;color:${color};">${val.toFixed(1)}</span></div>`;
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">多特征与感知机</div>
+            <div class="section-sub">教材案例：帮小明决定"周末要不要去看电影"。</div>
+          </div>
+          ${teacherNote('教材原文（P66）：感知器 1957 年提出，输出由"各输入乘权重之和"与"阈值"比较决定。用小明看电影的例子讲最直观：x1=是否加班、x2=朋友陪否、x3=座位好坏，权重代表重要性。调权重和阈值，决策就变——这就是"训练"的雏形。')}
+          <div class="term-box" style="border-left-color:#9333ea;background:#faf5ff;">
+            <div class="term-head"><span class="tag" style="background:#9333ea;">感知器 Perceptron</span></div>
+            <div style="line-height:1.9;">神经元输出：<strong>y = 1（当 Σ wᵢxᵢ ≥ θ），否则 y = 0</strong>。xᵢ 是多个输入特征，wᵢ 是权重（重要性），θ 是阈值。多个这样的神经元连成网络，就构成人工神经网络。</div>
+          </div>
+          <div class="slider-box" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px;">
+            <div style="font-weight:800;margin-bottom:6px;">① 输入特征（点击切换 0/1）</div>
+            <div class="judge-row">
+              ${tog('x1 不加班', px1, 'x1')}
+              ${tog('x2 朋友陪', px2, 'x2')}
+              ${tog('x3 好座位', px3, 'x3')}
+            </div>
+            <div style="font-weight:800;margin:14px 0 2px;">② 调整权重与阈值</div>
+            ${sl('w1', pw1, '#0d9488')}
+            ${sl('w2', pw2, '#16a34a')}
+            ${sl('w3', pw3, '#f59e0b')}
+            ${sl('θ', pTheta, '#dc2626')}
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">🧮 实时计算</div>
+            <div class="q"><strong style="color:#34d399;">公式</strong><span>Σ = w1·x1 + w2·x2 + w3·x3 = ${pw1.toFixed(1)}×${px1} + ${pw2.toFixed(1)}×${px2} + ${pw3.toFixed(1)}×${px3} = <strong>${sum}</strong></span></div>
+            <div class="q"><strong style="color:#34d399;">判断</strong><span>${sum} ${sum>=pTheta?'≥':'<'} θ(${pTheta.toFixed(1)}) → 输出 y = <strong style="color:#fbbf24;font-size:18px;">${y}</strong>　即：<strong>${y?'去看电影':'不去看电影'}</strong></span></div>
+          </div>
+          <div class="scenario"><h3>📌 教材结论</h3><p>当权重 w1=0.6、w2=w3=0.2、θ=0.5 时：不加班（x1=1）即得 0.6 ≥ 0.5，输出 1（去看）；若加班（x1=0）即便朋友陪、座位好也只有 0.4 &lt; 0.5，输出 0（不去）。改变权重与阈值，决策随之改变。</p></div>
+        </div>`;
+    }
+
+    function renderStep4(){
+      const s = accOf(P4_POINTS, t4);
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">实例演练</div>
+            <div class="section-sub">换一组真实数据，亲手把阈值调到"最准"。</div>
+          </div>
+          ${teacherNote('演练环节：把单特征阈值法用到新场景（每日步数判断"是否爱运动"）。让学生先手动拖，再点"自动寻找最佳阈值"验证。提醒：最佳阈值是针对这 16 个样本算出的，换数据会变——呼应"测试集"思想。')}
+          ${scatterSvg(P4_POINTS, t4, '每日步数（千步）')}
+          <div class="slider-box" style="background:#fff;border:1px solid var(--border);border-radius:18px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+              <div style="font-weight:800;">当前阈值 = <span id="t4V" style="color:#dc2626;font-family:Consolas,monospace;">${t4}</span></div>
+            </div>
+            <input id="t4Range" type="range" min="40" max="360" value="${t4}" style="width:100%;accent-color:#dc2626;" />
+            <div class="judge-row" style="margin-top:12px;">
+              <div class="concept c-teal" style="flex:1;"><div class="big">${s.correct}/${s.total}</div><div class="small">正确</div></div>
+              <div class="concept c-purple" style="flex:1;"><div class="big">${s.acc}%</div><div class="small">准确率</div></div>
+              <div class="concept c-red" style="flex:1;"><div class="big">${s.total-s.correct}</div><div class="small">判错</div></div>
+            </div>
+            <button class="btn primary" id="autoFindBtn" style="width:100%;margin-top:12px;${animating?'opacity:.5;':''}" ${animating?'disabled':''}>${animating?'⚙️ 正在寻找最佳阈值…':'🚀 自动寻找最佳阈值'}</button>
+          </div>
+        </div>`;
+    }
+
+    function renderStep5(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">通识要点</div>
+            <div class="section-sub">把"阈值判断"归纳成三个层次。</div>
+          </div>
+          ${teacherNote('回顾整节课：从生活里的"和阈值比一比"，到单特征阈值分类，再到多特征感知机。三者的内核完全一致——都是"特征→与阈值比较→输出类别"。鼓励用自己的话复述感知机公式。')}
+          <div class="stack">
+            <div class="summary-item" style="border-left-color:#f59e0b;background:#fff7ed;">
+              <div class="summary-num" style="background:#f59e0b;">①</div>
+              <div><strong>阈值 = 一条判断的"及格线"</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">把某件事变成一个数字（特征），再和阈值比大小：≥ 阈值判 A 类，&lt; 阈值判 B 类。改阈值就改变判断宽严，是分类模型的底层逻辑。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#0d9488;background:#f0fdfa;">
+              <div class="summary-num" style="background:#0d9488;">②</div>
+              <div><strong>单特征 → 多特征（感知机）</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">一个特征用一条阈值线；多个特征则加权求和再与阈值比：y = 1（当 Σwᵢxᵢ ≥ θ）。权重代表各因素重要性，这正是感知器与神经网络的起点。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#9333ea;background:#faf5ff;">
+              <div class="summary-num" style="background:#9333ea;">③</div>
+              <div><strong>机器学习本质 = 依据数据做预测</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">教材指出：机器学习本质就是"依据以往数据对结果做出预测"。阈值法是可解释、可调参的最简模型，最佳阈值要靠数据来定。</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 延伸思考</div>
+            <div class="q"><strong style="color:#34d399;">Q1</strong><span>"单特征阈值"和上一节的"决策边界"有什么联系与区别？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q2</strong><span>如果影响结果的因素不止一个（如天气、堵车、是否周五），单条阈值线还够用吗？该怎么办？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q3</strong><span>自动找到的"最佳阈值"永远正确吗？什么时候它会失效？</span></div>
+          </div>
+          <div class="congrats">
+            <div style="font-size:30px;">🎉</div>
+            <div style="font-weight:900;color:#064e3b;margin-top:4px;">恭喜完成本节课！</div>
+            <div style="margin-top:6px;color:#0f766e;">你已掌握：阈值思想、单特征阈值分类、以及感知机多特征判断</div>
+            <div class="footer-tools"><button class="btn" id="restartBtn">重新学习</button><button class="btn" id="goLabBtn">回到分类演示</button></div>
+          </div>
+        </div>`;
+    }
+
+    function renderPages(){
+      document.getElementById('page-0').innerHTML = renderStep0();
+      document.getElementById('page-1').innerHTML = renderStep1();
+      document.getElementById('page-2').innerHTML = renderStep2();
+      document.getElementById('page-3').innerHTML = renderStep3();
+      document.getElementById('page-4').innerHTML = renderStep4();
+      document.getElementById('page-5').innerHTML = renderStep5();
+
+      const pRateRange = document.getElementById('pRateRange');
+      if(pRateRange) pRateRange.addEventListener('input', e=>{ pRate = Number(e.target.value); const v=document.getElementById('pRateV'); if(v) v.textContent = pRate+'%'; renderPages(); syncStepVisibility(); });
+      const pThreshRange = document.getElementById('pThreshRange');
+      if(pThreshRange) pThreshRange.addEventListener('input', e=>{ pThresh = Number(e.target.value); const v2=document.getElementById('pThV'); if(v2) v2.textContent = pThresh+'%'; renderPages(); syncStepVisibility(); });
+
+      const t2Range = document.getElementById('t2Range');
+      if(t2Range) t2Range.addEventListener('input', e=>{ t2 = Number(e.target.value); const v=document.getElementById('t2V'); if(v) v.textContent = t2; renderPages(); syncStepVisibility(); });
+
+      document.querySelectorAll('[data-in]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const k = btn.dataset.in;
+          if(k==='x1') px1 = px1?0:1;
+          if(k==='x2') px2 = px2?0:1;
+          if(k==='x3') px3 = px3?0:1;
+          renderPages(); syncStepVisibility();
+        });
+      });
+      document.querySelectorAll('[data-w]').forEach(r=>{
+        r.addEventListener('input', e=>{
+          const val = Number(e.target.value);
+          if(r.dataset.w==='w1') pw1 = val;
+          if(r.dataset.w==='w2') pw2 = val;
+          if(r.dataset.w==='w3') pw3 = val;
+          if(r.dataset.w==='θ') pTheta = val;
+          renderPages(); syncStepVisibility();
+        });
+      });
+
+      const t4Range = document.getElementById('t4Range');
+      if(t4Range) t4Range.addEventListener('input', e=>{ t4 = Number(e.target.value); const v=document.getElementById('t4V'); if(v) v.textContent = t4; renderPages(); syncStepVisibility(); });
+      const autoBtn = document.getElementById('autoFindBtn');
+      if(autoBtn) autoBtn.addEventListener('click', ()=>{
+        if(animating) return;
+        const best = bestThreshold(P4_POINTS);
+        if(best === t4) return;
+        animating = true;
+        renderPages(); syncStepVisibility();
+        let cur = t4;
+        const step = best > cur ? 1 : -1;
+        const timer = setInterval(()=>{
+          cur += step; t4 = cur;
+          renderPages(); syncStepVisibility();
+          if(cur === best){ clearInterval(timer); animating = false; renderPages(); syncStepVisibility(); }
+        }, 18);
+      });
+
+      const restartBtn = document.getElementById('restartBtn');
+      if(restartBtn) restartBtn.addEventListener('click', ()=>{ currentStep=0; updateUI(); });
+      const goLabBtn = document.getElementById('goLabBtn');
+      if(goLabBtn) goLabBtn.addEventListener('click', ()=>{ currentStep=2; updateUI(); });
+    }
+
+    function syncStepVisibility(){
+      document.querySelectorAll('.page').forEach((page,i)=> page.classList.toggle('active', i===currentStep));
+    }
+    function updateUI(){
+      renderNav(); renderPages(); syncStepVisibility();
+      const step = STEPS[currentStep];
+      document.getElementById('topIcon').textContent = step.icon;
+      document.getElementById('topMeta1').textContent = `第 ${currentStep+1} 步 / 共 ${STEPS.length} 步`;
+      document.getElementById('topMeta2').textContent = step.title;
+      document.getElementById('progressInner').style.width = `${((currentStep+1)/STEPS.length)*100}%`;
+      document.getElementById('progressVal').textContent = `${currentStep+1} / ${STEPS.length}`;
+      document.getElementById('prevBtn').disabled = currentStep===0;
+      document.getElementById('nextBtn').disabled = currentStep===STEPS.length-1;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    document.getElementById('prevBtn').addEventListener('click',()=>{ if(currentStep>0){ currentStep-=1; updateUI(); } });
+    document.getElementById('nextBtn').addEventListener('click',()=>{ if(currentStep<STEPS.length-1){ currentStep+=1; updateUI(); } });
+    updateUI();
+  </script>
+</body>
+</html>

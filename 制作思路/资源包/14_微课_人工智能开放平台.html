@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI实验室-人工智能开放平台-离线版</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --muted: #64748b;
+      --nav1: #0f3d2e; --nav2: #064e3b;
+      --orange: #f59e0b; --green: #16a34a; --red: #dc2626; --purple: #9333ea; --teal: #0d9488;
+      --yellow-bg: #fef3c7; --yellow-border: #fcd34d;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
+    body { min-height: 100vh; }
+    button, input, textarea { font: inherit; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: linear-gradient(180deg, var(--nav1), var(--nav2)); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+    .logo { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .logo .small { font-size: 12px; letter-spacing: .18em; color: #6ee7b7; font-weight: 700; }
+    .logo .title { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.15; }
+    .logo .sub { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.72); line-height: 1.55; }
+    .nav { padding: 14px; display: grid; gap: 8px; }
+    .nav-btn { border: 0; background: transparent; color: rgba(255,255,255,.72); display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px; border-radius: 14px; cursor: pointer; transition: .2s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.95); }
+    .nav-btn.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .nav-btn .icon { width: 28px; text-align: center; font-size: 20px; }
+    .nav-btn .meta { flex: 1; }
+    .nav-btn .step-no { font-size: 11px; opacity: .7; }
+    .nav-btn .label { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .nav-btn .pill { width: 5px; height: 24px; border-radius: 999px; background: #34d399; display: none; }
+    .nav-btn.active .pill { display: block; }
+    .progress-wrap { margin-top: auto; padding: 18px 20px 22px; border-top: 1px solid rgba(255,255,255,.12); }
+    .progress-wrap .txt { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+    .progress-bar { height: 7px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+    .progress-inner { height: 100%; background: #34d399; width: 0; transition: .35s ease; }
+    .progress-val { text-align: right; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar .step-icon { font-size: 28px; }
+    .topbar .meta1 { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .topbar .meta2 { font-size: 18px; font-weight: 800; }
+    .actions { display: flex; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: #475569; padding: 9px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; }
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover:not(:disabled) { background: #0f766e; }
+    .content { padding: 24px; overflow: auto; flex: 1; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .page { display: none; animation: fadeIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    h1, h2, h3, p { margin: 0; }
+    .stack { display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+    .section-title { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+    .section-sub { color: var(--muted); font-size: 14px; }
+    .teacher-note { background: var(--yellow-bg); border: 1px solid var(--yellow-border); color: #854d0e; border-radius: 16px; padding: 14px 16px; line-height: 1.8; position: relative; box-shadow: 0 8px 20px rgba(217, 119, 6, .08); }
+    .teacher-note::before { content: "逐字稿·教师提示"; display: inline-block; font-size: 12px; font-weight: 800; color: white; background: #f59e0b; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .hero { min-height: 220px; border-radius: 22px; overflow: hidden; position: relative; display: flex; align-items: end; background: linear-gradient(135deg, rgba(13,148,136,.30), rgba(15,23,42,.6)), radial-gradient(circle at 20% 20%, rgba(52,211,153,.45), transparent 30%), radial-gradient(circle at 85% 20%, rgba(56,189,248,.32), transparent 28%), linear-gradient(135deg, #0f3d2e, #0f172a); }
+    .hero-inner { position: relative; z-index: 1; padding: 24px; color: white; }
+    .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: .18em; color: #6ee7b7; }
+    .hero h1 { margin-top: 6px; font-size: 34px; font-weight: 900; }
+    .hero p { margin-top: 8px; color: rgba(255,255,255,.82); }
+    .scenario { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px; line-height: 1.8; }
+    .scenario h3 { font-size: 18px; color: #1e3a8a; margin-bottom: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .concept { border-radius: 16px; padding: 16px; border: 1px solid; text-align: center; }
+    .concept .big { font-size: 24px; font-weight: 900; }
+    .concept .small { font-size: 13px; margin-top: 6px; opacity: .82; }
+    .c-green { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .c-orange { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .c-purple { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .c-blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .c-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+    .c-red { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .term-box { border-radius: 18px; padding: 18px; border-left: 5px solid; line-height: 1.8; background: #fff; }
+    .term-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .tag { color: white; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .dark-box { background: #0f172a; color: white; border-radius: 18px; padding: 18px; }
+    .dark-box .q { display: flex; gap: 10px; margin-top: 10px; color: #cbd5e1; line-height: 1.7; }
+    .congrats { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 16px; padding: 18px; text-align: center; }
+    .footer-tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quiz-card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+    .judge-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 14px; cursor: pointer; font-weight: 700; color: #475569; }
+    .mini-btn.yes { border-color: #34d399; color: #047857; }
+    .mini-btn.no { border-color: #fca5a5; color: #b91c1c; }
+    .reveal { font-size: 13px; padding: 8px 12px; border-radius: 10px; margin-top: 8px; line-height: 1.7; }
+    .reveal.ok { background: #dcfce7; color: #166534; }
+    .reveal.no { background: #fee2e2; color: #991b1b; }
+    .summary-item { border-left: 4px solid; border-radius: 0 16px 16px 0; padding: 16px; display: flex; gap: 12px; align-items: flex-start; background:#fff; }
+    .summary-num { width: 34px; height: 34px; border-radius: 999px; color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    .timeline { position: relative; border-left: 3px solid #cbd5e1; margin-left: 12px; padding-left: 18px; display: grid; gap: 10px; }
+    .timeline .dot { position: relative; }
+    .timeline .dot::before { content:""; position:absolute; left:-27px; top:6px; width:14px; height:14px; border-radius:999px; background:#0d9488; box-shadow:0 0 0 4px #ccfbf1; }
+    @media (max-width: 900px) { .app { display: block; } .sidebar { width: 100%; } .main { min-height: 0; } .topbar { padding: 12px 14px; align-items: flex-start; flex-direction: column; } .actions { width: 100%; } .actions .btn { flex: 1; } .content { padding: 14px; } .grid-3, .grid-2 { grid-template-columns: 1fr; } .nav { grid-template-columns: repeat(2, 1fr); } .nav-btn { min-height: 72px; } }
+    @media (max-width: 560px) { .nav { grid-template-columns: 1fr; } .hero h1 { font-size: 28px; } .section-title { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="small">AI 实验室</div>
+        <div class="title">人工智能开放平台</div>
+        <div class="sub">离线教学版网页<br>双击即可打开使用</div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="progress-wrap">
+        <div class="txt">学习进度</div>
+        <div class="progress-bar"><div class="progress-inner" id="progressInner"></div></div>
+        <div class="progress-val" id="progressVal">1 / 6</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="step-icon" id="topIcon">🚪</div>
+          <div>
+            <div class="meta1" id="topMeta1">第 1 步 / 共 6 步</div>
+            <div class="meta2" id="topMeta2">问题引入</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn">← 上一步</button>
+          <button class="btn primary" id="nextBtn">下一步 →</button>
+        </div>
+      </header>
+      <div class="content">
+        <div class="container">
+          <section class="page active" id="page-0"></section>
+          <section class="page" id="page-1"></section>
+          <section class="page" id="page-2"></section>
+          <section class="page" id="page-3"></section>
+          <section class="page" id="page-4"></section>
+          <section class="page" id="page-5"></section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id:0, label:"引入", icon:"🚪", title:"问题引入" },
+      { id:1, label:"什么是开放平台", icon:"🔑", title:"什么是人工智能开放平台" },
+      { id:2, label:"主流平台", icon:"🏢", title:"主流平台：腾讯·百度·讯飞" },
+      { id:3, label:"能力一览", icon:"🧰", title:"开放平台能提供哪些能力" },
+      { id:4, label:"怎么用(API)", icon:"🔌", title:"怎么用：调用 API" },
+      { id:5, label:"总结", icon:"✅", title:"通识要点" }
+    ];
+    let currentStep = 0;
+    let pfActive = 0;            // 平台对比：当前选中的平台索引
+    let taskDone = new Set();   // "给任务选平台" 已揭示的任务
+
+    function teacherNote(text){ return `<div class="teacher-note">${text}</div>`; }
+
+    // 国内典型人工智能开放平台（教材 P90 国内四大平台）
+    const PLATFORMS = [
+      { name:"百度AI开放平台", tag:"#2563eb", type:"综合性开放平台", boxbg:"#eff6ff", txt:"#1e3a8a",
+        feat:"语音 · 图像 · 自然语言处理 · 知识图谱 · 智能驾驶 · 智能政务",
+        desc:"属于综合性开放平台，为开发者提供全球前沿水平的语音、图像、自然语言处理、知识图谱等多项人工智能技术产品服务，并开放对话式人工智能系统、智能驾驶系统两大行业生态，以及智能零售、智能政务等行业解决方案。" },
+      { name:"腾讯AI开放平台", tag:"#0d9488", type:"技术聚合型开放平台", boxbg:"#f0fdfa", txt:"#115e59",
+        feat:"100+ AI 功能接口 · 腾讯觅影(医学影像) · AI 加速器",
+        desc:"依托腾讯 AI Lab、腾讯优图、WeChat AI 等实验室，汇聚腾讯 AI 技术能力，开放 100 余项 AI 功能接口供行业使用；线下通过 AI 加速器帮助和扶持 AI 创业者。代表产品腾讯觅影：首款 AI 食管癌筛查系统，准确率超 90%；肺结节检测准确率超 95%。" },
+      { name:"讯飞AI开放平台", tag:"#9333ea", type:"专业性开放平台", boxbg:"#faf5ff", txt:"#6b21a8",
+        feat:"语音识别(>98%) · 语音合成 · 智慧教育/金融",
+        desc:"科大讯飞推出的以语音交互技术为核心的专业性开放平台，为开发者提供语音识别、语音合成等语音技术 SDK，语音识别准确率可达 98% 以上；并提供智能家居、智慧金融、智慧教育等行业解决方案。" },
+      { name:"阿里AI开放平台", tag:"#dc2626", type:"城市级人工智能公共系统", boxbg:"#fef2f2", txt:"#991b1c",
+        feat:"ET 城市大脑 · 全局实时分析 · 城市治理",
+        desc:"阿里云 ET 城市大脑是目前全球最大规模的人工智能公共系统，可对整座城市进行全局实时分析。已在杭州、苏州落地：接管 128 个信号灯路口，试点区域通行时间减少 15.3%，高架出行时间节省 4.6 分钟。" }
+    ];
+
+    // 能力分类（教材：语音/视觉/NLP/对话 + 行业方案）
+    const CAPS = [
+      { n:"语音技术", d:"语音识别（语音转文字）、语音合成（文字转语音）", c:"c-blue" },
+      { n:"视觉技术", d:"图像识别、人脸识别、物体与场景检测、植物识别", c:"c-teal" },
+      { n:"自然语言处理", d:"机器翻译、智能对话、文本分类、知识图谱问答", c:"c-purple" },
+      { n:"行业解决方案", d:"智能医疗(腾讯觅影)、城市大脑、智能零售/政务/教育", c:"c-orange" }
+    ];
+
+    // "给任务选平台" 互动
+    const TASKS = [
+      { t:"把一段会议录音自动转成文字稿", p:"讯飞AI开放平台 / 百度AI开放平台", c:"语音识别 API" },
+      { t:"拍一张花的照片，问它“这是什么花”", p:"百度AI开放平台", c:"图像识别·植物识别 API" },
+      { t:"让客服机器人自动和顾客对话", p:"腾讯AI开放平台 / 百度AI开放平台", c:"智能对话 / 自然语言处理 API" },
+      { t:"自动调度城市路口红绿灯、缓解拥堵", p:"阿里AI开放平台", c:"ET 城市大脑（城市全局分析）" },
+      { t:"给一张胸片做食管癌 / 肺结节筛查", p:"腾讯AI开放平台", c:"腾讯觅影·医学影像 AI" },
+      { t:"把一篇中文新闻自动翻译成英文", p:"百度AI开放平台 / 讯飞AI开放平台", c:"机器翻译 / NLP API" }
+    ];
+
+    function renderStep0(){
+      return `
+        <div class="stack">
+          <div class="hero">
+            <div class="hero-inner">
+              <div class="kicker">人工智能实验室 · 体验人工智能应用</div>
+              <h1>人工智能开放平台</h1>
+              <p>想让照片认出植物、让录音变成文字、让机器人陪你聊天？不必自己写算法——直接用大厂开放的能力。</p>
+            </div>
+          </div>
+          <div class="scenario">
+            <h3>💬 真实场景</h3>
+            <p>教材 4.1 节，同学们登录百度 AI 开放平台"拍照识花"：上传一张水仙花照片，系统返回"水仙的概率为 0.96"。这背后，是平台把训练好的 AI 模型以<strong>接口</strong>的形式开放出来，谁都能调用。</p>
+            <p style="margin-top:8px;"><strong>请你想一想：这些平台到底"开放"了什么？我们作为开发者，怎么才能用上这些能力？</strong></p>
+            <p style="margin-top:8px; color:#475569;">沿着"是什么 → 主流平台 → 能力一览 → 怎么调用 API → 通识要点"看下去。</p>
+          </div>
+          ${teacherNote('用例证"拍照识花，水仙概率 0.96"这种可见结果导入，让学生先感受"调用一下就有智能"。强调：开放平台把复杂的 AI 封装成现成能力，降低使用门槛。后面再讲清它是什么、怎么用。')}
+          <div class="grid-3">
+            <div class="concept c-teal"><div class="big">API 调用</div><div class="small">上传数据→返回结果</div></div>
+            <div class="concept c-orange"><div class="big">主流平台</div><div class="small">百度·腾讯·讯飞</div></div>
+            <div class="concept c-purple"><div class="big">即拿即用</div><div class="small">无需自训模型</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep1(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">什么是人工智能开放平台</div>
+            <div class="section-sub">一句话：把 AI 能力打包成接口，开放给所有开发者使用。</div>
+          </div>
+          ${teacherNote('真实课堂中，这些平台都需要联网访问、并注册账号后调用对应 API（平台依赖）。本微课为离线静态说明，仅用于讲清概念；正式体验请让学生在机房联网访问各平台官网试玩。')}
+          <div class="term-box" style="border-left-color:#0d9488; background:#f0fdfa;">
+            <div class="term-head"><span class="tag" style="background:#0d9488;">定义</span><strong style="color:#115e59;">以 API / SDK 形式开放 AI 能力</strong></div>
+            <div style="margin-top:6px;">人工智能开放平台把<strong>语音、视觉、自然语言处理、对话</strong>等能力，以 <strong>API</strong>（应用程序接口）或 <strong>SDK</strong>（软件开发工具包）的形式提供给开发者。SDK 已集成大部分 API，借助它开发更便捷。</div>
+            <div style="margin-top:10px;"><strong>调用模式（核心）：</strong>开发者上传数据 → 平台返回 AI 处理结果，无需自己训练和部署模型。</div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;color:#115e59;margin-bottom:10px;">🛠️ 创建人工智能应用的一般流程（教材图 4.1.1）</div>
+            <div class="grid-3">
+              <div class="concept c-blue"><div class="big">① 打开平台</div><div class="small">进入开放平台网站</div></div>
+              <div class="concept c-blue"><div class="big">② 注册登录</div><div class="small">创建账号并登录</div></div>
+              <div class="concept c-blue"><div class="big">③ 创建应用</div><div class="small">获取 AppID / API Key</div></div>
+              <div class="concept c-teal"><div class="big">④ 配置环境</div><div class="small">安装对应 SDK</div></div>
+              <div class="concept c-teal"><div class="big">⑤ 调用服务</div><div class="small">发数据·收结果</div></div>
+              <div class="concept c-green"><div class="big">✅ 得到应用</div><div class="small">即拿即用的 AI</div></div>
+            </div>
+          </div>
+          <div class="scenario"><h3>💡 一句话记忆</h3><p>"开放平台 = 别人训好的 AI，封装成接口借给你用"——你只管传数据、收结果。</p></div>
+        </div>`;
+    }
+
+    function renderStep2(){
+      const tabs = PLATFORMS.map((p,i)=>{
+        const on = i===pfActive;
+        return `<button class="mini-btn ${on?'yes':''}" data-pf="${i}" style="${on?`background:${p.tag};color:#fff;border-color:${p.tag};`:''}">${p.name.replace('AI开放平台','')}</button>`;
+      }).join('');
+      const p = PLATFORMS[pfActive];
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">主流平台：腾讯 · 百度 · 讯飞</div>
+            <div class="section-sub">2017 年科技部公布首批国家新一代 AI 开放平台。点击切换查看（含阿里对照）。</div>
+          </div>
+          ${teacherNote('对比记忆四个平台的"性格"：百度=综合全能；腾讯=技术聚合+医学影像(腾讯觅影)；讯飞=语音专业(识别>98%)；阿里=城市大脑。让学生按"我想做什么"来选平台，而不是死记名字。')}
+          <div class="judge-row">${tabs}</div>
+          <div class="term-box" style="border-left-color:${p.tag}; background:${p.boxbg};">
+            <div class="term-head"><span class="tag" style="background:${p.tag};">${p.name}</span><strong style="color:${p.txt};">${p.type}</strong></div>
+            <div style="margin-top:6px;">${p.desc}</div>
+            <div style="margin-top:10px;color:${p.txt};font-weight:700;">核心能力：${p.feat}</div>
+          </div>
+          <div class="scenario"><h3>🧩 课堂小活动</h3><p>同桌互考：说到"语音转写"，你该打开哪个平台？说到"城市红绿灯调度"呢？说到"食管癌筛查"呢？</p></div>
+        </div>`;
+    }
+
+    function renderStep3(){
+      const cards = CAPS.map(c=>`
+        <div class="quiz-card">
+          <div style="font-weight:800;color:#115e59;">${c.n}</div>
+          <div style="margin-top:8px;color:#475569;line-height:1.7;">${c.d}</div>
+        </div>`).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">开放平台能提供哪些能力</div>
+            <div class="section-sub">四大平台虽各有侧重，但能力大类高度重合。</div>
+          </div>
+          ${teacherNote('把能力归为四类，帮学生建立"平台能力地图"。强调：无论选哪家，基本都覆盖 语音 / 视觉 / NLP / 行业方案 这四大块；差异在侧重点与精度（如讯飞强语音、腾讯强医学影像）。')}
+          <div class="grid-2">${cards}</div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">🔎 教材示例：拍照识花</div>
+            <div style="margin-top:8px;line-height:1.8;color:#e2e8f0;">在百度 AI 开放平台选择"图像技术 → 图像识别 → 植物识别"，上传水仙花照片，系统返回"<strong style="color:#34d399;">水仙的概率为 0.96</strong>"。这正是"上传数据 → 返回结果"的典型调用。</div>
+          </div>
+          <div class="scenario"><h3>💡 一句话记忆</h3><p>平台能力 ≈ 语音 + 视觉 + 自然语言处理 + 行业方案 四件套；选平台看"谁在这件事上更强"。</p></div>
+        </div>`;
+    }
+
+    function renderStep4(){
+      const items = TASKS.map((m,i)=>{
+        const open = taskDone.has(i);
+        return `
+          <div class="quiz-card" data-task="${i}" style="cursor:pointer;">
+            <div style="font-weight:800;color:#115e59;">🎯 ${m.t}</div>
+            ${open ? `<div style="margin-top:8px;color:#475569;line-height:1.7;">推荐平台：<strong style="color:#0d9488;">${m.p}</strong>　|　对应能力：<strong>${m.c}</strong></div>` : `<div style="margin-top:8px;color:#94a3b8;font-size:13px;">点击查看推荐平台 ▾</div>`}
+          </div>`;
+      }).join('');
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">怎么用：调用 API</div>
+            <div class="section-sub">给一个任务，你会选哪个平台？点击卡片揭晓。</div>
+          </div>
+          ${teacherNote('本节演示为离线静态说明，仅用于理解"按任务选平台 + 调用对应 API"的思路。真实课堂体验可让学生访问对应开放平台官网试玩（需联网、注册账号），如百度 AI 开放平台的"植物识别"在线演示、讯飞开放平台的"语音听写"等。')}
+          <div class="grid-2">${items}</div>
+          <div class="term-box" style="border-left-color:#9333ea; background:#faf5ff;">
+            <div class="term-head"><span class="tag" style="background:#9333ea;">调用一句话总结</span></div>
+            <div style="margin-top:6px;"><strong>选平台 → 找能力（API）→ 注册创建应用拿密钥 → 上传数据 → 收结果。</strong>开发者不必关心模型怎么训，只关心"传什么、得到什么"。</div>
+          </div>
+          <div class="scenario"><h3>🧩 课堂小活动</h3><p>选一个你感兴趣的任务（如"给班级合影做人脸比对"），说说你会用哪个平台的哪类 API，需要准备什么（账号、密钥、待处理的图片/音频）。</p></div>
+        </div>`;
+    }
+
+    function renderStep5(){
+      return `
+        <div class="stack">
+          <div>
+            <div class="section-title">通识要点</div>
+            <div class="section-sub">把"人工智能开放平台"归纳成三句话。</div>
+          </div>
+          ${teacherNote('总结回扣引入：开放平台把训好的 AI 封装成接口，谁都能"上传数据、收结果"。鼓励学生用自己的话归纳：是什么、有哪几家、怎么用。提醒真实使用需联网与账号。')}
+          <div class="stack">
+            <div class="summary-item" style="border-left-color:#0d9488; background:#f0fdfa;">
+              <div class="summary-num" style="background:#0d9488;">①</div>
+              <div><strong>开放平台 = 以 API / SDK 开放 AI 能力</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">把语音、视觉、NLP、对话等能力封装成接口，开发者上传数据即可获得结果，无需自训模型。SDK 集成了大部分 API，开发更便捷。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#9333ea; background:#faf5ff;">
+              <div class="summary-num" style="background:#9333ea;">②</div>
+              <div><strong>主流平台各有侧重</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">百度（综合全能）、腾讯（技术聚合 + 腾讯觅影医学影像）、讯飞（语音专业，识别>98%）、阿里（ET 城市大脑）。按"谁在某事更强"来选。</div></div>
+            </div>
+            <div class="summary-item" style="border-left-color:#f59e0b; background:#fff7ed;">
+              <div class="summary-num" style="background:#f59e0b;">③</div>
+              <div><strong>使用方式：选平台 → 调 API</strong><div style="margin-top:6px;color:#475569;line-height:1.8;">注册创建应用拿密钥 → 上传数据 → 收结果。真实体验需联网、注册账号并调用对应平台 API（平台依赖）。</div></div>
+            </div>
+          </div>
+          <div class="dark-box">
+            <div style="font-size:12px;color:#6ee7b7;font-weight:800;letter-spacing:.08em;">💡 延伸思考</div>
+            <div class="q"><strong style="color:#34d399;">Q1</strong><span>既然 AI 能力都能"租"来用，普通开发者和小公司还有必要自己训练模型吗？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q2</strong><span>把数据交给平台处理，会带来哪些隐私或安全风险？该怎么应对？</span></div>
+            <div class="q"><strong style="color:#34d399;">Q3</strong><span>本课学的"神经网络/深度学习"和"开放平台"是什么关系？（提示：平台背后正是这些技术。）</span></div>
+          </div>
+          <div class="congrats">
+            <div style="font-size:30px;">🎉</div>
+            <div style="font-weight:900;color:#064e3b;margin-top:4px;">恭喜完成本节课！</div>
+            <div style="margin-top:6px;color:#0f766e;">你已理解：开放平台是什么、主流平台特色、以及"选平台→调 API"的使用方式</div>
+            <div class="footer-tools"><button class="btn" id="restartBtn">重新学习</button><button class="btn" id="goPlatBtn">回到主流平台</button></div>
+          </div>
+        </div>`;
+    }
+
+    function renderPages(){
+      document.getElementById('page-0').innerHTML = renderStep0();
+      document.getElementById('page-1').innerHTML = renderStep1();
+      document.getElementById('page-2').innerHTML = renderStep2();
+      document.getElementById('page-3').innerHTML = renderStep3();
+      document.getElementById('page-4').innerHTML = renderStep4();
+      document.getElementById('page-5').innerHTML = renderStep5();
+
+      document.querySelectorAll('[data-pf]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ pfActive=Number(btn.dataset.pf); renderPages(); syncStepVisibility(); });
+      });
+      document.querySelectorAll('[data-task]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ taskDone.add(Number(btn.dataset.task)); renderPages(); syncStepVisibility(); });
+      });
+      const restartBtn = document.getElementById('restartBtn');
+      if(restartBtn) restartBtn.addEventListener('click',()=>{ currentStep=0; updateUI(); });
+      const goPlatBtn = document.getElementById('goPlatBtn');
+      if(goPlatBtn) goPlatBtn.addEventListener('click',()=>{ currentStep=2; updateUI(); });
+    }
+
+    function syncStepVisibility(){
+      document.querySelectorAll('.page').forEach((page,i)=> page.classList.toggle('active', i===currentStep));
+    }
+    function updateUI(){
+      renderNav(); renderPages(); syncStepVisibility();
+      const step = STEPS[currentStep];
+      document.getElementById('topIcon').textContent = step.icon;
+      document.getElementById('topMeta1').textContent = `第 ${currentStep+1} 步 / 共 ${STEPS.length} 步`;
+      document.getElementById('topMeta2').textContent = step.title;
+      document.getElementById('progressInner').style.width = `${((currentStep+1)/STEPS.length)*100}%`;
+      document.getElementById('progressVal').textContent = `${currentStep+1} / ${STEPS.length}`;
+      document.getElementById('prevBtn').disabled = currentStep===0;
+      document.getElementById('nextBtn').disabled = currentStep===STEPS.length-1;
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    function renderNav(){
+      const nav=document.getElementById('nav');
+      nav.innerHTML = STEPS.map(step=>`
+        <button class="nav-btn ${step.id===currentStep?'active':''}" data-step="${step.id}">
+          <div class="icon">${step.icon}</div>
+          <div class="meta"><div class="step-no">第 ${step.id+1} 步</div><div class="label">${step.label}</div></div>
+          <div class="pill"></div>
+        </button>`).join('');
+      nav.querySelectorAll('.nav-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{ currentStep=Number(btn.dataset.step); updateUI(); });
+      });
+    }
+    document.getElementById('prevBtn').addEventListener('click',()=>{ if(currentStep>0){ currentStep-=1; updateUI(); } });
+    document.getElementById('nextBtn').addEventListener('click',()=>{ if(currentStep<STEPS.length-1){ currentStep+=1; updateUI(); } });
+    updateUI();
+  </script>
+</body>
+</html>
